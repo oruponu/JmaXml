@@ -6,6 +6,7 @@ updates:
       interval: weekly
   - package-ecosystem: nuget
     directories:
+      - /src/JmaXml
       - /tests/JmaXml.Tests
       - /bench/JmaXml.Benchmarks
     schedule:
