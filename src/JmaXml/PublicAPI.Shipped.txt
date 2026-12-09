@@ -3346,6 +3346,8 @@ JmaXml.Seismology.FirstHeight.TsunamiHeight.get -> JmaXml.ElementBasis.TsunamiHe
 JmaXml.Seismology.FirstHeight.TsunamiHeight.init -> void
 JmaXml.Seismology.ForecastArea
 JmaXml.Seismology.ForecastArea.<Clone>$() -> JmaXml.Seismology.ForecastArea!
+JmaXml.Seismology.ForecastArea.AreaDetail.get -> string?
+JmaXml.Seismology.ForecastArea.AreaDetail.init -> void
 JmaXml.Seismology.ForecastArea.City.get -> System.Collections.Immutable.ImmutableArray<JmaXml.Seismology.ForecastCity!>
 JmaXml.Seismology.ForecastArea.City.init -> void
 JmaXml.Seismology.ForecastArea.Code.get -> string!
