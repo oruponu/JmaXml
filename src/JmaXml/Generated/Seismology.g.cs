@@ -822,6 +822,12 @@ public static partial class Seismology
         /// </remarks>
         public required string Code { get; init; }
 
+        /// <summary>予報区補足説明</summary>
+        /// <remarks>
+        /// <para>予報区に対応する地域や予報区境界等の補足説明を示す</para>
+        /// </remarks>
+        public string? AreaDetail { get; init; }
+
         /// <summary>該当市町村</summary>
         /// <remarks>
         /// <para>予報区に所属する市町村(現在より分解能の細かい予報区分)を示す</para>
@@ -834,6 +840,8 @@ public static partial class Seismology
             var nameSeen = false;
             string? code = null;
             var codeSeen = false;
+            string? areaDetail = null;
+            var areaDetailSeen = false;
             ArrayBuilder<ForecastCity> city = default;
             var scope = r.Enter();
             while (r.NextChild(ref scope))
@@ -842,6 +850,7 @@ public static partial class Seismology
                 {
                     case "Name" when r.InNamespace(XmlNamespaces.Seismology): r.Once(ref nameSeen, "Name"); name = r.ReadString(); break;
                     case "Code" when r.InNamespace(XmlNamespaces.Seismology): r.Once(ref codeSeen, "Code"); code = r.ReadString(); break;
+                    case "AreaDetail" when r.InNamespace(XmlNamespaces.Seismology): r.Once(ref areaDetailSeen, "AreaDetail"); areaDetail = r.ReadString(); break;
                     case "City" when r.InNamespace(XmlNamespaces.Seismology): city.Add(r, global::JmaXml.Seismology.ForecastCity.Read(r)); break;
                     default: r.Skip(); break;
                 }
@@ -851,6 +860,7 @@ public static partial class Seismology
             {
                 Name = name ?? throw r.Missing(in scope, "Name"),
                 Code = code ?? throw r.Missing(in scope, "Code"),
+                AreaDetail = areaDetail,
                 City = city.ToImmutable(r),
             };
         }

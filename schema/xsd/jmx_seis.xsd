@@ -4,8 +4,8 @@
   ======================================================================
   このXMLスキーマは、「気象庁防災情報XMLフォーマットVer.1.0」により発表される各種電文の処理に必要なものである。
   以下のスキーマファイルの一つである。
-  "jmx.xsd", "jmx_ib.xsd", "jmx_eb.xsd", "jmx_eb_nullable.xsd", "jmx_mete.xsd", "jmx_seis.xsd", "jmx_volc.xsd", "jmx_add.xsd", "jmx_add.xsd"
-  Copyright (c) 気象庁 2008-2021 All rights reserved.
+  "jmx.xsd", "jmx_ib.xsd", "jmx_eb.xsd", "jmx_eb_nullable.xsd", "jmx_mete.xsd", "jmx_seis.xsd", "jmx_volc.xsd", "jmx_add.xsd"
+  Copyright (c) 気象庁 2008-2026 All rights reserved.
   ----------------------------------------------------------------------
   【更新履歴】
   2008年05月22日　Ver.0.1　ドラフト版（第１回意見募集）
@@ -25,6 +25,8 @@
             （type.LgIntPerPeriod・type.Sva・type.SvaPerPeriodの新規追加、
 　　　　　　type.IntensityPref・type.IntensityStationの子要素追加及び出現回数の変更、
 　　　　　　type.IntensityDetail・type.IntensityArea・type.IntensityCity・type.Commentの子要素追加）
+  2026年12月09日　Ver.1.4　メジャーバージョンアップ1
+　　　　　　（type.ForecastAreaの子要素にAreaDetailを追加）
   ======================================================================
     </xs:documentation>
   </xs:annotation>
@@ -173,6 +175,7 @@
     <xs:sequence>
       <xs:element maxOccurs="1" minOccurs="1" name="Name" type="xs:string"/>
       <xs:element maxOccurs="1" minOccurs="1" name="Code" type="xs:string"/>
+      <xs:element maxOccurs="1" minOccurs="0" name="AreaDetail" type="xs:string"/>
       <xs:element maxOccurs="unbounded" minOccurs="0" name="City" type="jmx_seis:type.ForecastCity"/>
     </xs:sequence>
   </xs:complexType>
@@ -388,7 +391,7 @@
       <xs:element maxOccurs="1" minOccurs="1" name="Name" type="xs:string"/>
       <xs:element maxOccurs="1" minOccurs="1" name="Code" type="xs:string"/>
     </xs:sequence>
-    <xs:attribute name="codeType" type="xs:string" use="required"/>
+    <xs:attribute name="codeType" type="jmx_seis:enum.type.InfoSerial.codeType.attr" use="required"/>
   </xs:complexType>
   <xs:complexType name="type.EarthquakeInfo">
     <xs:sequence>
@@ -397,7 +400,7 @@
       <xs:element maxOccurs="1" minOccurs="1" name="Text" type="xs:string"/>
       <xs:element maxOccurs="1" minOccurs="0" name="Appendix" type="xs:string"/>
     </xs:sequence>
-    <xs:attribute name="type" type="xs:string" use="required"/>
+    <xs:attribute name="type" type="jmx_seis:enum.type.EarthquakeInfo.type.attr" use="required"/>
   </xs:complexType>
   <xs:complexType name="type.Naming">
     <xs:simpleContent>
@@ -457,6 +460,18 @@
     <xs:restriction base="xs:string">
       <xs:enumeration value="内陸"/>
       <xs:enumeration value="海域"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="enum.type.InfoSerial.codeType.attr">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="東海関連情報番号コード"/>
+      <xs:enumeration value="地震関連情報番号コード"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="enum.type.EarthquakeInfo.type.attr">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="南海トラフ地震に関連する情報"/>
+      <xs:enumeration value="北海道・三陸沖後発地震注意情報"/>
     </xs:restriction>
   </xs:simpleType>
   <xs:simpleType name="list.type.CommentForm.Code">

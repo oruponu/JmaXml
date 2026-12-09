@@ -65,6 +65,17 @@ public class SampleValueTests
     }
 
     [Fact]
+    public void Tsunami_warning_VTSE42()
+    {
+        var report = Report.Parse(Fixtures.Sample("38-39_04_01_261209_VTSE42.xml"));
+        Assert.Equal("津波警報・注意報・予報b", report.Control.Title, StringComparer.Ordinal);
+        var body = Assert.IsType<Seismology.Body>(report.Body);
+        var area = body.Tsunami!.Forecast!.Item[1].Area;
+        Assert.Equal("千葉県九十九里・外房", area.Name, StringComparer.Ordinal);
+        Assert.Equal("野島崎から東の沿岸", area.AreaDetail, StringComparer.Ordinal);
+    }
+
+    [Fact]
     public void Eew_forecast_VXSE45()
     {
         var report = Report.Parse(Fixtures.Sample("77_01_01_240613_VXSE45.xml"));
