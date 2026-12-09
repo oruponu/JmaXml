@@ -4,8 +4,8 @@
 
 | ファイル | 取得元 | 日付 |
 |---|---|---|
-| `xsd/*.xsd` | XMLスキーマファイル（xsd形式）一式 `jmaxml_20261118_Schema(xsd).zip` | 2026-11-18 |
-| `jmaxml_20261118_dictionary.xlsx` | 辞書一式 | 2026-11-18 |
+| `xsd/*.xsd` | XMLスキーマファイル（xsd形式）一式 `jmaxml_20261209_Schema(xsd).zip` | 2026-12-09 |
+| `jmaxml_20261209_dictionary.xlsx` | 辞書一式 | 2026-12-09 |
 | `../tests/JmaXml.Tests/fixtures/samples/*.xml` | サンプルデータ（xml及びtxt）セット `jmaxml_20261118_Samples.zip` の xml | 2026-11-18 |
 
 上記の資料は、本リポジトリの [MITライセンス](../LICENSE) の対象外です。

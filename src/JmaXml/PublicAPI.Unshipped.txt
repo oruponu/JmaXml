@@ -1,1 +1,3 @@
 #nullable enable
+JmaXml.Seismology.ForecastArea.AreaDetail.get -> string?
+JmaXml.Seismology.ForecastArea.AreaDetail.init -> void
