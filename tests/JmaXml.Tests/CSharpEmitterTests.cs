@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using JmaXml.Generator;
 
 namespace JmaXml.Tests;
@@ -15,6 +16,29 @@ public class CSharpEmitterTests
 
     private static ElementModel Element(string name, string ns, TypeRef type, int minOccurs, bool unbounded, bool nillable = false) =>
         new(name, ns, false, name, type, minOccurs, unbounded, nillable);
+
+    private static TypeModel WideType()
+    {
+        var meteUri = Uri("jmx_mete");
+        ElementModel Optional(string name) => Element(name, meteUri, TypeRef.Simple(Primitive.String), 0, false);
+        return new TypeModel("type.Wide", meteUri, null, [],
+        [
+            Element("Name", meteUri, TypeRef.Simple(Primitive.String), 1, false),
+            Optional("Keep"),
+            Optional("A"),
+            Element("B", meteUri, TypeRef.Simple(Primitive.String), 0, true),
+            Element("C", meteUri, TypeRef.Simple(Primitive.StringList), 0, false),
+            Optional("D"),
+            Optional("E"),
+            Optional("F"),
+            Optional("G"),
+            Optional("H"),
+            Optional("I"),
+        ]);
+    }
+
+    private static string Emit(TypeModel type, ImmutableArray<CompactLayout> layouts) =>
+        CSharpEmitter.Emit(SchemaOf("jmx_mete", type), EmptyDictionary, layouts)["Meteorology.g.cs"];
 
     [Fact]
     public void Emits_one_file_per_namespace_plus_schema_info()
@@ -192,5 +216,68 @@ public class CSharpEmitterTests
         Assert.Contains("public static string DictionaryDate { get; } = \"2020-12-31\";", info, StringComparison.Ordinal);
         Assert.Contains("new(\"sample.xsd\", \"urn:sample\", \"9.9\", \"2020-01-02\"),", info, StringComparison.Ordinal);
         Assert.Contains("public sealed record SchemaVersion(string File, string Namespace, string Version, string Date);", info, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Compact_layout_moves_unlisted_optional_elements_into_groups()
+    {
+        var mete = Emit(WideType(), [new CompactLayout("jmx_mete", "type.Wide", ["Keep"])]);
+        Assert.Contains("public required string Name { get; init; }", mete, StringComparison.Ordinal);
+        Assert.Contains("public string? Keep { get; init; }", mete, StringComparison.Ordinal);
+        Assert.Contains("public string? A\n", mete, StringComparison.Ordinal);
+        Assert.Contains("get => Extra0.A;", mete, StringComparison.Ordinal);
+        Assert.Contains("init { if (value is not null || Extra0.A is not null) Extra0 = Extra0 with { A = value }; }", mete, StringComparison.Ordinal);
+        Assert.Contains("init { if (value != ImmutableArray<string>.Empty || Extra0.B != ImmutableArray<string>.Empty) Extra0 = Extra0 with { B = value }; }", mete, StringComparison.Ordinal);
+        Assert.Contains("get => Extra1.I;", mete, StringComparison.Ordinal);
+        Assert.Contains("private sealed record Group0\n", mete, StringComparison.Ordinal);
+        Assert.Contains("public static readonly Group0 Empty = new();", mete, StringComparison.Ordinal);
+        Assert.Contains("public ImmutableArray<string> B { get; init; } = [];", mete, StringComparison.Ordinal);
+        Assert.Contains("public ImmutableArray<string> C { get; init; } = [];", mete, StringComparison.Ordinal);
+        Assert.Contains("private Group0 Extra0 { get; init; } = Group0.Empty;", mete, StringComparison.Ordinal);
+        Assert.Contains("private Group1 Extra1 { get; init; } = Group1.Empty;", mete, StringComparison.Ordinal);
+        Assert.DoesNotContain("private sealed record Group2", mete, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Compact_layout_keeps_public_members_in_declaration_order()
+    {
+        var mete = Emit(WideType(), [new CompactLayout("jmx_mete", "type.Wide", ["Keep"])]);
+        var names = new[] { "Name", "Keep", "A", "B", "C", "D", "E", "F", "G", "H", "I" };
+        var positions = names.Select(n => mete.IndexOf($" {n}\n", StringComparison.Ordinal) is var i and >= 0 ? i : mete.IndexOf($" {n} {{", StringComparison.Ordinal)).ToList();
+        Assert.All(positions, p => Assert.True(p >= 0));
+        Assert.Equal(positions.Order(), positions);
+    }
+
+    [Fact]
+    public void Compact_layout_read_builds_each_group_once_from_every_member()
+    {
+        var mete = Emit(WideType(), [new CompactLayout("jmx_mete", "type.Wide", ["Keep"])]);
+        Assert.Contains(
+            "var extra0 = a is not null || !b.IsEmpty || c is not null || d is not null || e is not null || f is not null || g is not null || h is not null"
+            + " ? new Group0 { A = a, B = b.ToImmutable(r), C = c ?? [], D = d, E = e, F = f, G = g, H = h } : Group0.Empty;",
+            mete, StringComparison.Ordinal);
+        Assert.Contains("var extra1 = i is not null ? new Group1 { I = i } : Group1.Empty;", mete, StringComparison.Ordinal);
+        Assert.Contains("Extra0 = extra0,", mete, StringComparison.Ordinal);
+        Assert.Contains("Extra1 = extra1,", mete, StringComparison.Ordinal);
+        Assert.DoesNotContain("A = a,\n", mete, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Compact_layout_validation_rejects_unknown_required_and_missing_names()
+    {
+        var schema = SchemaOf("jmx_mete", WideType());
+        Assert.Empty(CompactLayouts.Validate(schema, [new CompactLayout("jmx_mete", "type.Wide", ["Keep"])]));
+        Assert.Equal(["type.Wide/Nope: not an optional element"], CompactLayouts.Validate(schema, [new CompactLayout("jmx_mete", "type.Wide", ["Nope"])]));
+        Assert.Equal(["type.Wide/Name: not an optional element"], CompactLayouts.Validate(schema, [new CompactLayout("jmx_mete", "type.Wide", ["Name"])]));
+        Assert.Equal(["jmx_mete:type.Gone: type not found"], CompactLayouts.Validate(schema, [new CompactLayout("jmx_mete", "type.Gone", [])]));
+    }
+
+    [Fact]
+    public void Type_without_a_compact_layout_is_emitted_as_before()
+    {
+        var mete = Emit(WideType(), []);
+        Assert.Contains("public string? A { get; init; }", mete, StringComparison.Ordinal);
+        Assert.Contains("A = a,", mete, StringComparison.Ordinal);
+        Assert.DoesNotContain("Group0", mete, StringComparison.Ordinal);
     }
 }

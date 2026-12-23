@@ -19,7 +19,7 @@ public class ParseBenchmarks
 
     private string _xml = "";
 
-    [Params("77_01_27_240613_VXSE45.xml", "32-39_11_05_240613_VXSE53.xml", "15_18_01_250630_VPWS50.xml")]
+    [Params("77_01_27_240613_VXSE45.xml", "32-39_11_05_240613_VXSE53.xml", "15_18_01_250630_VPWS50.xml", "73_03_01_220210_VPRN50.xml")]
     public string Sample { get; set; } = "";
 
     [GlobalSetup]

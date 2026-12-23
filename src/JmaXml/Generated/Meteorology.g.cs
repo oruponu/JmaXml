@@ -1496,7 +1496,11 @@ public static partial class Meteorology
         /// <remarks>
         /// <para>予報期間を超えた危険度の継続についての諸要素を示す</para>
         /// </remarks>
-        public ImmutableArray<SignificancyPart> SubsequentSignificancyPart { get; init; } = [];
+        public ImmutableArray<SignificancyPart> SubsequentSignificancyPart
+        {
+            get => Extra0.SubsequentSignificancyPart;
+            init { if (value != ImmutableArray<SignificancyPart>.Empty || Extra0.SubsequentSignificancyPart != ImmutableArray<SignificancyPart>.Empty) Extra0 = Extra0 with { SubsequentSignificancyPart = value }; }
+        }
 
         /// <summary>警戒期間</summary>
         /// <remarks>
@@ -1520,19 +1524,31 @@ public static partial class Meteorology
         /// <remarks>
         /// <para>対象要素のピーク時間を文字列で示す</para>
         /// </remarks>
-        public ForecastTerm? PeakTime { get; init; }
+        public ForecastTerm? PeakTime
+        {
+            get => Extra0.PeakTime;
+            init { if (value is not null || Extra0.PeakTime is not null) Extra0 = Extra0 with { PeakTime = value }; }
+        }
 
         /// <summary>詳細予報</summary>
         /// <remarks>
         /// <para>詳細予報についての諸要素を示す</para>
         /// </remarks>
-        public DetailForecast? DetailForecast { get; init; }
+        public DetailForecast? DetailForecast
+        {
+            get => Extra0.DetailForecast;
+            init { if (value is not null || Extra0.DetailForecast is not null) Extra0 = Extra0 with { DetailForecast = value }; }
+        }
 
         /// <summary>風部分</summary>
         /// <remarks>
         /// <para>風についての諸要素を示す</para>
         /// </remarks>
-        public WindPart? WindPart { get; init; }
+        public WindPart? WindPart
+        {
+            get => Extra0.WindPart;
+            init { if (value is not null || Extra0.WindPart is not null) Extra0 = Extra0 with { WindPart = value }; }
+        }
 
         /// <summary>風向部分</summary>
         /// <remarks>
@@ -1550,37 +1566,61 @@ public static partial class Meteorology
         /// <remarks>
         /// <para>警戒領域部分についての諸要素を示す</para>
         /// </remarks>
-        public ImmutableArray<WarningAreaPart> WarningAreaPart { get; init; } = [];
+        public ImmutableArray<WarningAreaPart> WarningAreaPart
+        {
+            get => Extra0.WarningAreaPart;
+            init { if (value != ImmutableArray<WarningAreaPart>.Empty || Extra0.WarningAreaPart != ImmutableArray<WarningAreaPart>.Empty) Extra0 = Extra0 with { WarningAreaPart = value }; }
+        }
 
         /// <summary>天気部分</summary>
         /// <remarks>
         /// <para>天気についての諸要素を示す</para>
         /// </remarks>
-        public WeatherPart? WeatherPart { get; init; }
+        public WeatherPart? WeatherPart
+        {
+            get => Extra0.WeatherPart;
+            init { if (value is not null || Extra0.WeatherPart is not null) Extra0 = Extra0 with { WeatherPart = value }; }
+        }
 
         /// <summary>気圧部分</summary>
         /// <remarks>
         /// <para>気圧についての諸要素を示す</para>
         /// </remarks>
-        public PressurePart? PressurePart { get; init; }
+        public PressurePart? PressurePart
+        {
+            get => Extra0.PressurePart;
+            init { if (value is not null || Extra0.PressurePart is not null) Extra0 = Extra0 with { PressurePart = value }; }
+        }
 
         /// <summary>気温部分</summary>
         /// <remarks>
         /// <para>気温についての諸要素を示す</para>
         /// </remarks>
-        public TemperaturePart? TemperaturePart { get; init; }
+        public TemperaturePart? TemperaturePart
+        {
+            get => Extra0.TemperaturePart;
+            init { if (value is not null || Extra0.TemperaturePart is not null) Extra0 = Extra0 with { TemperaturePart = value }; }
+        }
 
         /// <summary>視程部分</summary>
         /// <remarks>
         /// <para>視程についての諸要素を示す</para>
         /// </remarks>
-        public VisibilityPart? VisibilityPart { get; init; }
+        public VisibilityPart? VisibilityPart
+        {
+            get => Extra1.VisibilityPart;
+            init { if (value is not null || Extra1.VisibilityPart is not null) Extra1 = Extra1 with { VisibilityPart = value }; }
+        }
 
         /// <summary>気象要因部分</summary>
         /// <remarks>
         /// <para>気象要因についての諸要素を示す</para>
         /// </remarks>
-        public SynopsisPart? SynopsisPart { get; init; }
+        public SynopsisPart? SynopsisPart
+        {
+            get => Extra1.SynopsisPart;
+            init { if (value is not null || Extra1.SynopsisPart is not null) Extra1 = Extra1 with { SynopsisPart = value }; }
+        }
 
         /// <summary>波高部分</summary>
         /// <remarks>
@@ -1592,139 +1632,231 @@ public static partial class Meteorology
         /// <remarks>
         /// <para>降水量についての諸要素を示す</para>
         /// </remarks>
-        public ImmutableArray<PrecipitationPart> PrecipitationPart { get; init; } = [];
+        public ImmutableArray<PrecipitationPart> PrecipitationPart
+        {
+            get => Extra1.PrecipitationPart;
+            init { if (value != ImmutableArray<PrecipitationPart>.Empty || Extra1.PrecipitationPart != ImmutableArray<PrecipitationPart>.Empty) Extra1 = Extra1 with { PrecipitationPart = value }; }
+        }
 
         /// <summary>雨量関連指数部分</summary>
         /// <remarks>
         /// <para>雨量関連指数についての諸要素を示す</para>
         /// </remarks>
-        public ImmutableArray<PrecipitationBasedIndexPart> PrecipitationBasedIndexPart { get; init; } = [];
+        public ImmutableArray<PrecipitationBasedIndexPart> PrecipitationBasedIndexPart
+        {
+            get => Extra1.PrecipitationBasedIndexPart;
+            init { if (value != ImmutableArray<PrecipitationBasedIndexPart>.Empty || Extra1.PrecipitationBasedIndexPart != ImmutableArray<PrecipitationBasedIndexPart>.Empty) Extra1 = Extra1 with { PrecipitationBasedIndexPart = value }; }
+        }
 
         /// <summary>降雪量部分</summary>
         /// <remarks>
         /// <para>降雪量についての諸要素を示す</para>
         /// </remarks>
-        public SnowfallDepthPart? SnowfallDepthPart { get; init; }
+        public SnowfallDepthPart? SnowfallDepthPart
+        {
+            get => Extra1.SnowfallDepthPart;
+            init { if (value is not null || Extra1.SnowfallDepthPart is not null) Extra1 = Extra1 with { SnowfallDepthPart = value }; }
+        }
 
         /// <summary>積雪深部分</summary>
         /// <remarks>
         /// <para>積雪深についての諸要素を示す</para>
         /// </remarks>
-        public SnowDepthPart? SnowDepthPart { get; init; }
+        public SnowDepthPart? SnowDepthPart
+        {
+            get => Extra1.SnowDepthPart;
+            init { if (value is not null || Extra1.SnowDepthPart is not null) Extra1 = Extra1 with { SnowDepthPart = value }; }
+        }
 
         /// <summary>湿度部分</summary>
         /// <remarks>
         /// <para>湿度についての諸要素を示す</para>
         /// </remarks>
-        public ImmutableArray<HumidityPart> HumidityPart { get; init; } = [];
+        public ImmutableArray<HumidityPart> HumidityPart
+        {
+            get => Extra1.HumidityPart;
+            init { if (value != ImmutableArray<HumidityPart>.Empty || Extra1.HumidityPart != ImmutableArray<HumidityPart>.Empty) Extra1 = Extra1 with { HumidityPart = value }; }
+        }
 
         /// <summary>潮位部分</summary>
         /// <remarks>
         /// <para>潮位についての諸要素を示す</para>
         /// </remarks>
-        public TidalLevelPart? TidalLevelPart { get; init; }
+        public TidalLevelPart? TidalLevelPart
+        {
+            get => Extra1.TidalLevelPart;
+            init { if (value is not null || Extra1.TidalLevelPart is not null) Extra1 = Extra1 with { TidalLevelPart = value }; }
+        }
 
         /// <summary>日照部分</summary>
         /// <remarks>
         /// <para>日照についての諸要素を示す</para>
         /// </remarks>
-        public SunshinePart? SunshinePart { get; init; }
+        public SunshinePart? SunshinePart
+        {
+            get => Extra2.SunshinePart;
+            init { if (value is not null || Extra2.SunshinePart is not null) Extra2 = Extra2 with { SunshinePart = value }; }
+        }
 
         /// <summary>テロップ用天気予報用語部分</summary>
         /// <remarks>
         /// <para>テロップ用天気予報用語についての諸要素を示す</para>
         /// </remarks>
-        public WeatherCodePart? WeatherCodePart { get; init; }
+        public WeatherCodePart? WeatherCodePart
+        {
+            get => Extra2.WeatherCodePart;
+            init { if (value is not null || Extra2.WeatherCodePart is not null) Extra2 = Extra2 with { WeatherCodePart = value }; }
+        }
 
         /// <summary>降水確率部分</summary>
         /// <remarks>
         /// <para>降水確率についての諸要素を示す</para>
         /// </remarks>
-        public ProbabilityOfPrecipitationPart? ProbabilityOfPrecipitationPart { get; init; }
+        public ProbabilityOfPrecipitationPart? ProbabilityOfPrecipitationPart
+        {
+            get => Extra2.ProbabilityOfPrecipitationPart;
+            init { if (value is not null || Extra2.ProbabilityOfPrecipitationPart is not null) Extra2 = Extra2 with { ProbabilityOfPrecipitationPart = value }; }
+        }
 
         /// <summary>海氷部分</summary>
         /// <remarks>
         /// <para>海氷についての諸要素を示す</para>
         /// </remarks>
-        public SeaIcePart? SeaIcePart { get; init; }
+        public SeaIcePart? SeaIcePart
+        {
+            get => Extra2.SeaIcePart;
+            init { if (value is not null || Extra2.SeaIcePart is not null) Extra2 = Extra2 with { SeaIcePart = value }; }
+        }
 
         /// <summary>着氷部分</summary>
         /// <remarks>
         /// <para>着氷についての諸要素を示す</para>
         /// </remarks>
-        public IcingPart? IcingPart { get; init; }
+        public IcingPart? IcingPart
+        {
+            get => Extra2.IcingPart;
+            init { if (value is not null || Extra2.IcingPart is not null) Extra2 = Extra2 with { IcingPart = value }; }
+        }
 
         /// <summary>信頼度階級部分</summary>
         /// <remarks>
         /// <para>信頼度階級についての諸要素を示す</para>
         /// </remarks>
-        public ReliabilityClassPart? ReliabilityClassPart { get; init; }
+        public ReliabilityClassPart? ReliabilityClassPart
+        {
+            get => Extra2.ReliabilityClassPart;
+            init { if (value is not null || Extra2.ReliabilityClassPart is not null) Extra2 = Extra2 with { ReliabilityClassPart = value }; }
+        }
 
         /// <summary>信頼度数値部分</summary>
         /// <remarks>
         /// <para>信頼度数値についての諸要素を示す</para>
         /// </remarks>
-        public ReliabilityValuePart? ReliabilityValuePart { get; init; }
+        public ReliabilityValuePart? ReliabilityValuePart
+        {
+            get => Extra2.ReliabilityValuePart;
+            init { if (value is not null || Extra2.ReliabilityValuePart is not null) Extra2 = Extra2 with { ReliabilityValuePart = value }; }
+        }
 
         /// <summary>階級部分</summary>
         /// <remarks>
         /// <para>階級についての諸要素を示す</para>
         /// </remarks>
-        public ClassPart? ClassPart { get; init; }
+        public ClassPart? ClassPart
+        {
+            get => Extra2.ClassPart;
+            init { if (value is not null || Extra2.ClassPart is not null) Extra2 = Extra2 with { ClassPart = value }; }
+        }
 
         /// <summary>警報級の可能性部分</summary>
         /// <remarks>
         /// <para>警報級の可能性についての諸要素を示す</para>
         /// </remarks>
-        public PossibilityRankOfWarningPart? PossibilityRankOfWarningPart { get; init; }
+        public PossibilityRankOfWarningPart? PossibilityRankOfWarningPart
+        {
+            get => Extra3.PossibilityRankOfWarningPart;
+            init { if (value is not null || Extra3.PossibilityRankOfWarningPart is not null) Extra3 = Extra3 with { PossibilityRankOfWarningPart = value }; }
+        }
 
         /// <summary>台風呼名部分</summary>
         /// <remarks>
         /// <para>台風呼名についての諸要素を示す</para>
         /// </remarks>
-        public TyphoonNamePart? TyphoonNamePart { get; init; }
+        public TyphoonNamePart? TyphoonNamePart
+        {
+            get => Extra3.TyphoonNamePart;
+            init { if (value is not null || Extra3.TyphoonNamePart is not null) Extra3 = Extra3 with { TyphoonNamePart = value }; }
+        }
 
         /// <summary>中心部分</summary>
         /// <remarks>
         /// <para>台風や低気圧等の中心についての諸要素を示す</para>
         /// </remarks>
-        public CenterPart? CenterPart { get; init; }
+        public CenterPart? CenterPart
+        {
+            get => Extra3.CenterPart;
+            init { if (value is not null || Extra3.CenterPart is not null) Extra3 = Extra3 with { CenterPart = value }; }
+        }
 
         /// <summary>座標部分</summary>
         /// <remarks>
         /// <para>座標についての諸要素を示す</para>
         /// </remarks>
-        public CoordinatePart? CoordinatePart { get; init; }
+        public CoordinatePart? CoordinatePart
+        {
+            get => Extra3.CoordinatePart;
+            init { if (value is not null || Extra3.CoordinatePart is not null) Extra3 = Extra3 with { CoordinatePart = value }; }
+        }
 
         /// <summary>等圧線部分</summary>
         /// <remarks>
         /// <para>等圧線についての諸要素を示す</para>
         /// </remarks>
-        public IsobarPart? IsobarPart { get; init; }
+        public IsobarPart? IsobarPart
+        {
+            get => Extra3.IsobarPart;
+            init { if (value is not null || Extra3.IsobarPart is not null) Extra3 = Extra3 with { IsobarPart = value }; }
+        }
 
         /// <summary>水位部分</summary>
         /// <remarks>
         /// <para>水位についての諸要素を示す</para>
         /// </remarks>
-        public WaterLevelPart? WaterLevelPart { get; init; }
+        public WaterLevelPart? WaterLevelPart
+        {
+            get => Extra3.WaterLevelPart;
+            init { if (value is not null || Extra3.WaterLevelPart is not null) Extra3 = Extra3 with { WaterLevelPart = value }; }
+        }
 
         /// <summary>浸水部分</summary>
         /// <remarks>
         /// <para>浸水についての諸要素を示す</para>
         /// </remarks>
-        public FloodAssumptionTable? FloodAssumptionTable { get; init; }
+        public FloodAssumptionTable? FloodAssumptionTable
+        {
+            get => Extra3.FloodAssumptionTable;
+            init { if (value is not null || Extra3.FloodAssumptionTable is not null) Extra3 = Extra3 with { FloodAssumptionTable = value }; }
+        }
 
         /// <summary>流量部分</summary>
         /// <remarks>
         /// <para>流量についての諸要素を示す</para>
         /// </remarks>
-        public DischargePart? DischargePart { get; init; }
+        public DischargePart? DischargePart
+        {
+            get => Extra3.DischargePart;
+            init { if (value is not null || Extra3.DischargePart is not null) Extra3 = Extra3 with { DischargePart = value }; }
+        }
 
         /// <summary>天候の特徴</summary>
         /// <remarks>
         /// <para>「出現の可能性が最も大きい天候」並びに「特徴のある気温、降水量、日照時間等の確率」を示す</para>
         /// </remarks>
-        public ImmutableArray<ElementBasis.ClimateFeature> ClimateFeaturePart { get; init; } = [];
+        public ImmutableArray<ElementBasis.ClimateFeature> ClimateFeaturePart
+        {
+            get => Extra4.ClimateFeaturePart;
+            init { if (value != ImmutableArray<ElementBasis.ClimateFeature>.Empty || Extra4.ClimateFeaturePart != ImmutableArray<ElementBasis.ClimateFeature>.Empty) Extra4 = Extra4 with { ClimateFeaturePart = value }; }
+        }
 
         /// <summary>気温、降水量、日照時間等の、値と平年差など</summary>
         /// <remarks>
@@ -1733,31 +1865,51 @@ public static partial class Meteorology
         public ImmutableArray<ClimateValuesPart> ClimateValuesPart { get; init; } = [];
 
         /// <summary>気温、降水量、日照時間等の確率</summary>
-        public ClimateProbabilityValuesPart? ClimateProbabilityValuesPart { get; init; }
+        public ClimateProbabilityValuesPart? ClimateProbabilityValuesPart
+        {
+            get => Extra4.ClimateProbabilityValuesPart;
+            init { if (value is not null || Extra4.ClimateProbabilityValuesPart is not null) Extra4 = Extra4 with { ClimateProbabilityValuesPart = value }; }
+        }
 
         /// <summary>事象の月日</summary>
         /// <remarks>
         /// <para>事象の月日（梅雨入り見込みの日付、等）</para>
         /// </remarks>
-        public EventDatePart? EventDatePart { get; init; }
+        public EventDatePart? EventDatePart
+        {
+            get => Extra4.EventDatePart;
+            init { if (value is not null || Extra4.EventDatePart is not null) Extra4 = Extra4 with { EventDatePart = value }; }
+        }
 
         /// <summary>平年値の階級閾値</summary>
         /// <remarks>
         /// <para>週間予報で7日間降水量の平年値の階級閾値を示す</para>
         /// </remarks>
-        public ElementBasis.ClassThresholdOfAverage? PrecipitationClassPart { get; init; }
+        public ElementBasis.ClassThresholdOfAverage? PrecipitationClassPart
+        {
+            get => Extra4.PrecipitationClassPart;
+            init { if (value is not null || Extra4.PrecipitationClassPart is not null) Extra4 = Extra4 with { PrecipitationClassPart = value }; }
+        }
 
         /// <summary>太陽天頂角部分</summary>
         /// <remarks>
         /// <para>太陽天頂角</para>
         /// </remarks>
-        public SolarZenithAnglePart? SolarZenithAnglePart { get; init; }
+        public SolarZenithAnglePart? SolarZenithAnglePart
+        {
+            get => Extra4.SolarZenithAnglePart;
+            init { if (value is not null || Extra4.SolarZenithAnglePart is not null) Extra4 = Extra4 with { SolarZenithAnglePart = value }; }
+        }
 
         /// <summary>ＵＶインデックス部分</summary>
         /// <remarks>
         /// <para>ＵＶインデックス</para>
         /// </remarks>
-        public UvIndexPart? UvIndexPart { get; init; }
+        public UvIndexPart? UvIndexPart
+        {
+            get => Extra4.UvIndexPart;
+            init { if (value is not null || Extra4.UvIndexPart is not null) Extra4 = Extra4 with { UvIndexPart = value }; }
+        }
 
         /// <summary>暴風域に入る確率</summary>
         /// <remarks>
@@ -1769,13 +1921,96 @@ public static partial class Meteorology
         /// <remarks>
         /// <para>発生したもしくは発生が見込まれる事象を示す</para>
         /// </remarks>
-        public ImmutableArray<EventPart> EventPart { get; init; } = [];
+        public ImmutableArray<EventPart> EventPart
+        {
+            get => Extra4.EventPart;
+            init { if (value != ImmutableArray<EventPart>.Empty || Extra4.EventPart != ImmutableArray<EventPart>.Empty) Extra4 = Extra4 with { EventPart = value }; }
+        }
 
         /// <summary>汎用で利用するテキスト形式</summary>
         /// <remarks>
         /// <para>テキスト形式で内容を示す。汎用で利用する。</para>
         /// </remarks>
-        public ImmutableArray<ElementBasis.ReferableString> Text { get; init; } = [];
+        public ImmutableArray<ElementBasis.ReferableString> Text
+        {
+            get => Extra4.Text;
+            init { if (value != ImmutableArray<ElementBasis.ReferableString>.Empty || Extra4.Text != ImmutableArray<ElementBasis.ReferableString>.Empty) Extra4 = Extra4 with { Text = value }; }
+        }
+
+        private sealed record Group0
+        {
+            public static readonly Group0 Empty = new();
+            public ImmutableArray<SignificancyPart> SubsequentSignificancyPart { get; init; } = [];
+            public ForecastTerm? PeakTime { get; init; }
+            public DetailForecast? DetailForecast { get; init; }
+            public WindPart? WindPart { get; init; }
+            public ImmutableArray<WarningAreaPart> WarningAreaPart { get; init; } = [];
+            public WeatherPart? WeatherPart { get; init; }
+            public PressurePart? PressurePart { get; init; }
+            public TemperaturePart? TemperaturePart { get; init; }
+        }
+
+        private Group0 Extra0 { get; init; } = Group0.Empty;
+
+        private sealed record Group1
+        {
+            public static readonly Group1 Empty = new();
+            public VisibilityPart? VisibilityPart { get; init; }
+            public SynopsisPart? SynopsisPart { get; init; }
+            public ImmutableArray<PrecipitationPart> PrecipitationPart { get; init; } = [];
+            public ImmutableArray<PrecipitationBasedIndexPart> PrecipitationBasedIndexPart { get; init; } = [];
+            public SnowfallDepthPart? SnowfallDepthPart { get; init; }
+            public SnowDepthPart? SnowDepthPart { get; init; }
+            public ImmutableArray<HumidityPart> HumidityPart { get; init; } = [];
+            public TidalLevelPart? TidalLevelPart { get; init; }
+        }
+
+        private Group1 Extra1 { get; init; } = Group1.Empty;
+
+        private sealed record Group2
+        {
+            public static readonly Group2 Empty = new();
+            public SunshinePart? SunshinePart { get; init; }
+            public WeatherCodePart? WeatherCodePart { get; init; }
+            public ProbabilityOfPrecipitationPart? ProbabilityOfPrecipitationPart { get; init; }
+            public SeaIcePart? SeaIcePart { get; init; }
+            public IcingPart? IcingPart { get; init; }
+            public ReliabilityClassPart? ReliabilityClassPart { get; init; }
+            public ReliabilityValuePart? ReliabilityValuePart { get; init; }
+            public ClassPart? ClassPart { get; init; }
+        }
+
+        private Group2 Extra2 { get; init; } = Group2.Empty;
+
+        private sealed record Group3
+        {
+            public static readonly Group3 Empty = new();
+            public PossibilityRankOfWarningPart? PossibilityRankOfWarningPart { get; init; }
+            public TyphoonNamePart? TyphoonNamePart { get; init; }
+            public CenterPart? CenterPart { get; init; }
+            public CoordinatePart? CoordinatePart { get; init; }
+            public IsobarPart? IsobarPart { get; init; }
+            public WaterLevelPart? WaterLevelPart { get; init; }
+            public FloodAssumptionTable? FloodAssumptionTable { get; init; }
+            public DischargePart? DischargePart { get; init; }
+        }
+
+        private Group3 Extra3 { get; init; } = Group3.Empty;
+
+        private sealed record Group4
+        {
+            public static readonly Group4 Empty = new();
+            public ImmutableArray<ElementBasis.ClimateFeature> ClimateFeaturePart { get; init; } = [];
+            public ClimateProbabilityValuesPart? ClimateProbabilityValuesPart { get; init; }
+            public EventDatePart? EventDatePart { get; init; }
+            public ElementBasis.ClassThresholdOfAverage? PrecipitationClassPart { get; init; }
+            public SolarZenithAnglePart? SolarZenithAnglePart { get; init; }
+            public UvIndexPart? UvIndexPart { get; init; }
+            public ImmutableArray<EventPart> EventPart { get; init; } = [];
+            public ImmutableArray<ElementBasis.ReferableString> Text { get; init; } = [];
+        }
+
+        private Group4 Extra4 { get; init; } = Group4.Empty;
 
         internal static Property Read(JmaXmlReader r)
         {
@@ -1927,58 +2162,28 @@ public static partial class Meteorology
                 }
             }
             r.Exit(in scope);
+            var extra0 = !subsequentSignificancyPart.IsEmpty || peakTime is not null || detailForecast is not null || windPart is not null || !warningAreaPart.IsEmpty || weatherPart is not null || pressurePart is not null || temperaturePart is not null ? new Group0 { SubsequentSignificancyPart = subsequentSignificancyPart.ToImmutable(r), PeakTime = peakTime, DetailForecast = detailForecast, WindPart = windPart, WarningAreaPart = warningAreaPart.ToImmutable(r), WeatherPart = weatherPart, PressurePart = pressurePart, TemperaturePart = temperaturePart } : Group0.Empty;
+            var extra1 = visibilityPart is not null || synopsisPart is not null || !precipitationPart.IsEmpty || !precipitationBasedIndexPart.IsEmpty || snowfallDepthPart is not null || snowDepthPart is not null || !humidityPart.IsEmpty || tidalLevelPart is not null ? new Group1 { VisibilityPart = visibilityPart, SynopsisPart = synopsisPart, PrecipitationPart = precipitationPart.ToImmutable(r), PrecipitationBasedIndexPart = precipitationBasedIndexPart.ToImmutable(r), SnowfallDepthPart = snowfallDepthPart, SnowDepthPart = snowDepthPart, HumidityPart = humidityPart.ToImmutable(r), TidalLevelPart = tidalLevelPart } : Group1.Empty;
+            var extra2 = sunshinePart is not null || weatherCodePart is not null || probabilityOfPrecipitationPart is not null || seaIcePart is not null || icingPart is not null || reliabilityClassPart is not null || reliabilityValuePart is not null || classPart is not null ? new Group2 { SunshinePart = sunshinePart, WeatherCodePart = weatherCodePart, ProbabilityOfPrecipitationPart = probabilityOfPrecipitationPart, SeaIcePart = seaIcePart, IcingPart = icingPart, ReliabilityClassPart = reliabilityClassPart, ReliabilityValuePart = reliabilityValuePart, ClassPart = classPart } : Group2.Empty;
+            var extra3 = possibilityRankOfWarningPart is not null || typhoonNamePart is not null || centerPart is not null || coordinatePart is not null || isobarPart is not null || waterLevelPart is not null || floodAssumptionTable is not null || dischargePart is not null ? new Group3 { PossibilityRankOfWarningPart = possibilityRankOfWarningPart, TyphoonNamePart = typhoonNamePart, CenterPart = centerPart, CoordinatePart = coordinatePart, IsobarPart = isobarPart, WaterLevelPart = waterLevelPart, FloodAssumptionTable = floodAssumptionTable, DischargePart = dischargePart } : Group3.Empty;
+            var extra4 = !climateFeaturePart.IsEmpty || climateProbabilityValuesPart is not null || eventDatePart is not null || precipitationClassPart is not null || solarZenithAnglePart is not null || uvIndexPart is not null || !eventPart.IsEmpty || !text.IsEmpty ? new Group4 { ClimateFeaturePart = climateFeaturePart.ToImmutable(r), ClimateProbabilityValuesPart = climateProbabilityValuesPart, EventDatePart = eventDatePart, PrecipitationClassPart = precipitationClassPart, SolarZenithAnglePart = solarZenithAnglePart, UvIndexPart = uvIndexPart, EventPart = eventPart.ToImmutable(r), Text = text.ToImmutable(r) } : Group4.Empty;
             return new Property
             {
                 Type = type ?? throw r.Missing(in scope, "Type"),
                 SignificancyPart = significancyPart.ToImmutable(r),
-                SubsequentSignificancyPart = subsequentSignificancyPart.ToImmutable(r),
                 WarningPeriod = warningPeriod,
                 AdvisoryPeriod = advisoryPeriod,
                 CriteriaPeriod = criteriaPeriod,
-                PeakTime = peakTime,
-                DetailForecast = detailForecast,
-                WindPart = windPart,
                 WindDirectionPart = windDirectionPart,
                 WindSpeedPart = windSpeedPart,
-                WarningAreaPart = warningAreaPart.ToImmutable(r),
-                WeatherPart = weatherPart,
-                PressurePart = pressurePart,
-                TemperaturePart = temperaturePart,
-                VisibilityPart = visibilityPart,
-                SynopsisPart = synopsisPart,
                 WaveHeightPart = waveHeightPart,
-                PrecipitationPart = precipitationPart.ToImmutable(r),
-                PrecipitationBasedIndexPart = precipitationBasedIndexPart.ToImmutable(r),
-                SnowfallDepthPart = snowfallDepthPart,
-                SnowDepthPart = snowDepthPart,
-                HumidityPart = humidityPart.ToImmutable(r),
-                TidalLevelPart = tidalLevelPart,
-                SunshinePart = sunshinePart,
-                WeatherCodePart = weatherCodePart,
-                ProbabilityOfPrecipitationPart = probabilityOfPrecipitationPart,
-                SeaIcePart = seaIcePart,
-                IcingPart = icingPart,
-                ReliabilityClassPart = reliabilityClassPart,
-                ReliabilityValuePart = reliabilityValuePart,
-                ClassPart = classPart,
-                PossibilityRankOfWarningPart = possibilityRankOfWarningPart,
-                TyphoonNamePart = typhoonNamePart,
-                CenterPart = centerPart,
-                CoordinatePart = coordinatePart,
-                IsobarPart = isobarPart,
-                WaterLevelPart = waterLevelPart,
-                FloodAssumptionTable = floodAssumptionTable,
-                DischargePart = dischargePart,
-                ClimateFeaturePart = climateFeaturePart.ToImmutable(r),
                 ClimateValuesPart = climateValuesPart.ToImmutable(r),
-                ClimateProbabilityValuesPart = climateProbabilityValuesPart,
-                EventDatePart = eventDatePart,
-                PrecipitationClassPart = precipitationClassPart,
-                SolarZenithAnglePart = solarZenithAnglePart,
-                UvIndexPart = uvIndexPart,
                 FiftyKtWindProbabilityPart = fiftyKtWindProbabilityPart.ToImmutable(r),
-                EventPart = eventPart.ToImmutable(r),
-                Text = text.ToImmutable(r),
+                Extra0 = extra0,
+                Extra1 = extra1,
+                Extra2 = extra2,
+                Extra3 = extra3,
+                Extra4 = extra4,
             };
         }
     }
@@ -2421,103 +2626,183 @@ public static partial class Meteorology
         /// <remarks>
         /// <para>xs:list型で記述</para>
         /// </remarks>
-        public ImmutableArray<string> PrefectureList { get; init; } = [];
+        public ImmutableArray<string> PrefectureList
+        {
+            get => Extra0.PrefectureList;
+            init { if (value != ImmutableArray<string>.Empty || Extra0.PrefectureList != ImmutableArray<string>.Empty) Extra0 = Extra0 with { PrefectureList = value }; }
+        }
 
         /// <summary>都道府県コードのリスト</summary>
         /// <remarks>
         /// <para>5桁の市町村コードをxs:list型で記述</para>
         /// </remarks>
-        public ImmutableArray<string> PrefectureCodeList { get; init; } = [];
+        public ImmutableArray<string> PrefectureCodeList
+        {
+            get => Extra0.PrefectureCodeList;
+            init { if (value != ImmutableArray<string>.Empty || Extra0.PrefectureCodeList != ImmutableArray<string>.Empty) Extra0 = Extra0 with { PrefectureCodeList = value }; }
+        }
 
         /// <summary>支庁</summary>
-        public string? SubPrefecture { get; init; }
+        public string? SubPrefecture
+        {
+            get => Extra0.SubPrefecture;
+            init { if (value is not null || Extra0.SubPrefecture is not null) Extra0 = Extra0 with { SubPrefecture = value }; }
+        }
 
         /// <summary>支庁コード</summary>
         /// <remarks>
         /// <para>5桁の市町村コード</para>
         /// </remarks>
-        public string? SubPrefectureCode { get; init; }
+        public string? SubPrefectureCode
+        {
+            get => Extra0.SubPrefectureCode;
+            init { if (value is not null || Extra0.SubPrefectureCode is not null) Extra0 = Extra0 with { SubPrefectureCode = value }; }
+        }
 
         /// <summary>支庁のリスト</summary>
         /// <remarks>
         /// <para>xs:list型で記述</para>
         /// </remarks>
-        public ImmutableArray<string> SubPrefectureList { get; init; } = [];
+        public ImmutableArray<string> SubPrefectureList
+        {
+            get => Extra0.SubPrefectureList;
+            init { if (value != ImmutableArray<string>.Empty || Extra0.SubPrefectureList != ImmutableArray<string>.Empty) Extra0 = Extra0 with { SubPrefectureList = value }; }
+        }
 
         /// <summary>支庁コードのリスト</summary>
         /// <remarks>
         /// <para>5桁の市町村コードをxs:list型で記述</para>
         /// </remarks>
-        public ImmutableArray<string> SubPrefectureCodeList { get; init; } = [];
+        public ImmutableArray<string> SubPrefectureCodeList
+        {
+            get => Extra0.SubPrefectureCodeList;
+            init { if (value != ImmutableArray<string>.Empty || Extra0.SubPrefectureCodeList != ImmutableArray<string>.Empty) Extra0 = Extra0 with { SubPrefectureCodeList = value }; }
+        }
 
         /// <summary>市町村</summary>
-        public PrefectureCity? City { get; init; }
+        public PrefectureCity? City
+        {
+            get => Extra0.City;
+            init { if (value is not null || Extra0.City is not null) Extra0 = Extra0 with { City = value }; }
+        }
 
         /// <summary>市町村コード</summary>
         /// <remarks>
         /// <para>5桁の市町村コード又は末尾に&apos;00&apos;をつけた7桁のコード</para>
         /// </remarks>
-        public string? CityCode { get; init; }
+        public string? CityCode
+        {
+            get => Extra0.CityCode;
+            init { if (value is not null || Extra0.CityCode is not null) Extra0 = Extra0 with { CityCode = value }; }
+        }
 
         /// <summary>市町村のリスト</summary>
         /// <remarks>
         /// <para>xs:list型で記述</para>
         /// </remarks>
-        public ImmutableArray<string> CityList { get; init; } = [];
+        public ImmutableArray<string> CityList
+        {
+            get => Extra1.CityList;
+            init { if (value != ImmutableArray<string>.Empty || Extra1.CityList != ImmutableArray<string>.Empty) Extra1 = Extra1 with { CityList = value }; }
+        }
 
         /// <summary>市町村コードのリスト</summary>
         /// <remarks>
         /// <para>5桁の市町村コード又は末尾に&apos;00&apos;をつけた7桁のコードをxs:list型で記述</para>
         /// </remarks>
-        public ImmutableArray<string> CityCodeList { get; init; } = [];
+        public ImmutableArray<string> CityCodeList
+        {
+            get => Extra1.CityCodeList;
+            init { if (value != ImmutableArray<string>.Empty || Extra1.CityCodeList != ImmutableArray<string>.Empty) Extra1 = Extra1 with { CityCodeList = value }; }
+        }
 
         /// <summary>市町村を細分する領域</summary>
-        public string? SubCity { get; init; }
+        public string? SubCity
+        {
+            get => Extra1.SubCity;
+            init { if (value is not null || Extra1.SubCity is not null) Extra1 = Extra1 with { SubCity = value }; }
+        }
 
         /// <summary>市町村を細分する領域のコード</summary>
         /// <remarks>
         /// <para>気象庁で拡張した7桁の市町村コード</para>
         /// </remarks>
-        public string? SubCityCode { get; init; }
+        public string? SubCityCode
+        {
+            get => Extra1.SubCityCode;
+            init { if (value is not null || Extra1.SubCityCode is not null) Extra1 = Extra1 with { SubCityCode = value }; }
+        }
 
         /// <summary>市町村を細分する領域のリスト</summary>
         /// <remarks>
         /// <para>xs:list型で記述。ただし、指定河川洪水予報では既存の細分区によらず浸水想定地区を記述し、SubCityCodeListは使用しない。</para>
         /// </remarks>
-        public ImmutableArray<string> SubCityList { get; init; } = [];
+        public ImmutableArray<string> SubCityList
+        {
+            get => Extra1.SubCityList;
+            init { if (value != ImmutableArray<string>.Empty || Extra1.SubCityList != ImmutableArray<string>.Empty) Extra1 = Extra1 with { SubCityList = value }; }
+        }
 
         /// <summary>市町村を細分する領域のコードのリスト</summary>
         /// <remarks>
         /// <para>気象庁で拡張した7桁の市町村コードをxs:list型で記述</para>
         /// </remarks>
-        public ImmutableArray<string> SubCityCodeList { get; init; } = [];
+        public ImmutableArray<string> SubCityCodeList
+        {
+            get => Extra1.SubCityCodeList;
+            init { if (value != ImmutableArray<string>.Empty || Extra1.SubCityCodeList != ImmutableArray<string>.Empty) Extra1 = Extra1 with { SubCityCodeList = value }; }
+        }
 
         /// <summary>対象地域・地点コードのリスト</summary>
         /// <remarks>
         /// <para>対象地域・地点名が複数の対象地域・地点コードにより示される場合にxs:list型で記述</para>
         /// </remarks>
-        public ImmutableArray<string> CodeList { get; init; } = [];
+        public ImmutableArray<string> CodeList
+        {
+            get => Extra1.CodeList;
+            init { if (value != ImmutableArray<string>.Empty || Extra1.CodeList != ImmutableArray<string>.Empty) Extra1 = Extra1 with { CodeList = value }; }
+        }
 
         /// <summary>対象地域（円）</summary>
         /// <remarks>
         /// <para>台風と低気圧の対象地域（円）を示す。</para>
         /// </remarks>
-        public ImmutableArray<ElementBasis.Circle> Circle { get; init; } = [];
+        public ImmutableArray<ElementBasis.Circle> Circle
+        {
+            get => Extra1.Circle;
+            init { if (value != ImmutableArray<ElementBasis.Circle>.Empty || Extra1.Circle != ImmutableArray<ElementBasis.Circle>.Empty) Extra1 = Extra1 with { Circle = value }; }
+        }
 
         /// <summary>対象地域（点）の座標</summary>
-        public ImmutableArray<ElementBasis.Coordinate> Coordinate { get; init; } = [];
+        public ImmutableArray<ElementBasis.Coordinate> Coordinate
+        {
+            get => Extra2.Coordinate;
+            init { if (value != ImmutableArray<ElementBasis.Coordinate>.Empty || Extra2.Coordinate != ImmutableArray<ElementBasis.Coordinate>.Empty) Extra2 = Extra2 with { Coordinate = value }; }
+        }
 
         /// <summary>対象地域(線)の座標</summary>
         /// <remarks>
         /// <para>対象地域（線）の座標を示す。</para>
         /// </remarks>
-        public ImmutableArray<ElementBasis.Coordinate> Line { get; init; } = [];
+        public ImmutableArray<ElementBasis.Coordinate> Line
+        {
+            get => Extra2.Line;
+            init { if (value != ImmutableArray<ElementBasis.Coordinate>.Empty || Extra2.Line != ImmutableArray<ElementBasis.Coordinate>.Empty) Extra2 = Extra2 with { Line = value }; }
+        }
 
         /// <summary>対象地域（多角形）の座標</summary>
-        public ImmutableArray<ElementBasis.Coordinate> Polygon { get; init; } = [];
+        public ImmutableArray<ElementBasis.Coordinate> Polygon
+        {
+            get => Extra2.Polygon;
+            init { if (value != ImmutableArray<ElementBasis.Coordinate>.Empty || Extra2.Polygon != ImmutableArray<ElementBasis.Coordinate>.Empty) Extra2 = Extra2 with { Polygon = value }; }
+        }
 
         /// <summary>領域の存在域</summary>
-        public string? Location { get; init; }
+        public string? Location
+        {
+            get => Extra2.Location;
+            init { if (value is not null || Extra2.Location is not null) Extra2 = Extra2 with { Location = value }; }
+        }
 
         /// <summary>領域表現の状況</summary>
         /// <remarks>
@@ -2527,7 +2812,53 @@ public static partial class Meteorology
         /// <item><description>臨時支援</description></item>
         /// </list>
         /// </remarks>
-        public string? Status { get; init; }
+        public string? Status
+        {
+            get => Extra2.Status;
+            init { if (value is not null || Extra2.Status is not null) Extra2 = Extra2 with { Status = value }; }
+        }
+
+        private sealed record Group0
+        {
+            public static readonly Group0 Empty = new();
+            public ImmutableArray<string> PrefectureList { get; init; } = [];
+            public ImmutableArray<string> PrefectureCodeList { get; init; } = [];
+            public string? SubPrefecture { get; init; }
+            public string? SubPrefectureCode { get; init; }
+            public ImmutableArray<string> SubPrefectureList { get; init; } = [];
+            public ImmutableArray<string> SubPrefectureCodeList { get; init; } = [];
+            public PrefectureCity? City { get; init; }
+            public string? CityCode { get; init; }
+        }
+
+        private Group0 Extra0 { get; init; } = Group0.Empty;
+
+        private sealed record Group1
+        {
+            public static readonly Group1 Empty = new();
+            public ImmutableArray<string> CityList { get; init; } = [];
+            public ImmutableArray<string> CityCodeList { get; init; } = [];
+            public string? SubCity { get; init; }
+            public string? SubCityCode { get; init; }
+            public ImmutableArray<string> SubCityList { get; init; } = [];
+            public ImmutableArray<string> SubCityCodeList { get; init; } = [];
+            public ImmutableArray<string> CodeList { get; init; } = [];
+            public ImmutableArray<ElementBasis.Circle> Circle { get; init; } = [];
+        }
+
+        private Group1 Extra1 { get; init; } = Group1.Empty;
+
+        private sealed record Group2
+        {
+            public static readonly Group2 Empty = new();
+            public ImmutableArray<ElementBasis.Coordinate> Coordinate { get; init; } = [];
+            public ImmutableArray<ElementBasis.Coordinate> Line { get; init; } = [];
+            public ImmutableArray<ElementBasis.Coordinate> Polygon { get; init; } = [];
+            public string? Location { get; init; }
+            public string? Status { get; init; }
+        }
+
+        private Group2 Extra2 { get; init; } = Group2.Empty;
 
         internal static Area Read(JmaXmlReader r)
         {
@@ -2612,6 +2943,9 @@ public static partial class Meteorology
                 }
             }
             r.Exit(in scope);
+            var extra0 = prefectureList is not null || prefectureCodeList is not null || subPrefecture is not null || subPrefectureCode is not null || subPrefectureList is not null || subPrefectureCodeList is not null || city is not null || cityCode is not null ? new Group0 { PrefectureList = prefectureList ?? [], PrefectureCodeList = prefectureCodeList ?? [], SubPrefecture = subPrefecture, SubPrefectureCode = subPrefectureCode, SubPrefectureList = subPrefectureList ?? [], SubPrefectureCodeList = subPrefectureCodeList ?? [], City = city, CityCode = cityCode } : Group0.Empty;
+            var extra1 = cityList is not null || cityCodeList is not null || subCity is not null || subCityCode is not null || subCityList is not null || subCityCodeList is not null || codeList is not null || !circle.IsEmpty ? new Group1 { CityList = cityList ?? [], CityCodeList = cityCodeList ?? [], SubCity = subCity, SubCityCode = subCityCode, SubCityList = subCityList ?? [], SubCityCodeList = subCityCodeList ?? [], CodeList = codeList ?? [], Circle = circle.ToImmutable(r) } : Group1.Empty;
+            var extra2 = !coordinate.IsEmpty || !line.IsEmpty || !polygon.IsEmpty || location is not null || status is not null ? new Group2 { Coordinate = coordinate.ToImmutable(r), Line = line.ToImmutable(r), Polygon = polygon.ToImmutable(r), Location = location, Status = status } : Group2.Empty;
             return new Area
             {
                 CodeType = codeType,
@@ -2619,27 +2953,9 @@ public static partial class Meteorology
                 Code = code,
                 Prefecture = prefecture,
                 PrefectureCode = prefectureCode,
-                PrefectureList = prefectureList ?? [],
-                PrefectureCodeList = prefectureCodeList ?? [],
-                SubPrefecture = subPrefecture,
-                SubPrefectureCode = subPrefectureCode,
-                SubPrefectureList = subPrefectureList ?? [],
-                SubPrefectureCodeList = subPrefectureCodeList ?? [],
-                City = city,
-                CityCode = cityCode,
-                CityList = cityList ?? [],
-                CityCodeList = cityCodeList ?? [],
-                SubCity = subCity,
-                SubCityCode = subCityCode,
-                SubCityList = subCityList ?? [],
-                SubCityCodeList = subCityCodeList ?? [],
-                CodeList = codeList ?? [],
-                Circle = circle.ToImmutable(r),
-                Coordinate = coordinate.ToImmutable(r),
-                Line = line.ToImmutable(r),
-                Polygon = polygon.ToImmutable(r),
-                Location = location,
-                Status = status,
+                Extra0 = extra0,
+                Extra1 = extra1,
+                Extra2 = extra2,
             };
         }
     }
