@@ -22,6 +22,8 @@ public static class CodeGenerator
         if (alignment.Errors.Length > 0) throw new GeneratorException(string.Join(Environment.NewLine, alignment.Errors));
         var naming = Naming.Validate(schema);
         if (naming.Length > 0) throw new GeneratorException(string.Join(Environment.NewLine, naming));
+        var layouts = CompactLayouts.Validate(schema, CompactLayouts.Default);
+        if (layouts.Length > 0) throw new GeneratorException(string.Join(Environment.NewLine, layouts));
         return CSharpEmitter.Emit(schema, dictionary);
     }
 

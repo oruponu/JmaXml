@@ -14,8 +14,9 @@ public static class CSharpEmitter
         ("jmx_volc", "type.Body", "Body", "火山の内容部", true),
     ];
 
-    public static IReadOnlyDictionary<string, string> Emit(SchemaModel schema, DictionaryModel dictionary)
+    public static IReadOnlyDictionary<string, string> Emit(SchemaModel schema, DictionaryModel dictionary, ImmutableArray<CompactLayout>? layouts = null)
     {
+        var compactLayouts = layouts ?? CompactLayouts.Default;
         var files = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var ns in schema.Namespaces)
         {
@@ -24,7 +25,7 @@ public static class CSharpEmitter
             var types = ns.Types.Where(t => t.XsdName != "type.report").ToList();
             if (ns.ClassName is null)
             {
-                EmitTypes(w, schema, dictionary, ns, types);
+                EmitTypes(w, schema, dictionary, compactLayouts, ns, types);
             }
             else
             {
@@ -34,7 +35,7 @@ public static class CSharpEmitter
                 w.Line($"public static partial class {ns.ClassName}");
                 w.Line("{");
                 w.Indent();
-                EmitTypes(w, schema, dictionary, ns, types);
+                EmitTypes(w, schema, dictionary, compactLayouts, ns, types);
                 w.Outdent();
                 w.Line("}");
             }
@@ -54,16 +55,18 @@ public static class CSharpEmitter
         w.Line();
     }
 
-    private static void EmitTypes(Writer w, SchemaModel schema, DictionaryModel dictionary, NamespaceModel ns, List<TypeModel> types)
+    private static void EmitTypes(Writer w, SchemaModel schema, DictionaryModel dictionary, ImmutableArray<CompactLayout> layouts, NamespaceModel ns, List<TypeModel> types)
     {
         for (var i = 0; i < types.Count; i++)
         {
             if (i > 0) w.Line();
-            EmitType(w, schema, dictionary, ns, types[i]);
+            var type = types[i];
+            var layout = layouts.FirstOrDefault(l => l.Prefix == ns.Prefix && l.XsdType == type.XsdName);
+            EmitType(w, schema, dictionary, ns, type, layout?.Groups(type) ?? []);
         }
     }
 
-    private static void EmitType(Writer w, SchemaModel schema, DictionaryModel dictionary, NamespaceModel ns, TypeModel type)
+    private static void EmitType(Writer w, SchemaModel schema, DictionaryModel dictionary, NamespaceModel ns, TypeModel type, ImmutableArray<ImmutableArray<ElementModel>> groups)
     {
         ValidateNillableElements(type);
         var name = Naming.TypeName(type.XsdName);
@@ -98,7 +101,20 @@ public static class CSharpEmitter
             if (!first) w.Line();
             first = false;
             foreach (var line in DocComments.ForMember(dictType?.Element(element.DictKey), element.Name)) w.Line(line);
-            w.Line(PropertyDeclaration(ns, element));
+            var group = GroupIndexOf(groups, element);
+            if (group < 0)
+            {
+                w.Line(PropertyDeclaration(ns, element));
+            }
+            else
+            {
+                EmitGroupedProperty(w, ns, element, group);
+            }
+        }
+        for (var i = 0; i < groups.Length; i++)
+        {
+            w.Line();
+            EmitGroup(w, ns, groups[i], i);
         }
         if (root is { Element: not null, Name: not null })
         {
@@ -106,9 +122,48 @@ public static class CSharpEmitter
             EmitParse(w, name, root.Element, root.Name, ns.Prefix);
         }
         w.Line();
-        EmitRead(w, ns, type, name);
+        EmitRead(w, ns, type, name, groups);
         w.Outdent();
         w.Line("}");
+    }
+
+    private static int GroupIndexOf(ImmutableArray<ImmutableArray<ElementModel>> groups, ElementModel element)
+    {
+        for (var i = 0; i < groups.Length; i++)
+        {
+            if (groups[i].Contains(element)) return i;
+        }
+        return -1;
+    }
+
+    private static void EmitGroupedProperty(Writer w, NamespaceModel ns, ElementModel element, int group)
+    {
+        var property = Naming.PropertyName(element.Name);
+        var type = OptionalPropertyType(ns, element);
+        var stored = $"Extra{group}.{property}";
+        var changes = IsArray(element)
+            ? $"value != {type}.Empty || {stored} != {type}.Empty"
+            : $"value is not null || {stored} is not null";
+        w.Line($"public {type} {property}");
+        w.Line("{");
+        w.Indent();
+        w.Line($"get => {stored};");
+        w.Line($"init {{ if ({changes}) Extra{group} = Extra{group} with {{ {property} = value }}; }}");
+        w.Outdent();
+        w.Line("}");
+    }
+
+    private static void EmitGroup(Writer w, NamespaceModel ns, ImmutableArray<ElementModel> elements, int group)
+    {
+        w.Line($"private sealed record Group{group}");
+        w.Line("{");
+        w.Indent();
+        w.Line($"public static readonly Group{group} Empty = new();");
+        foreach (var element in elements) w.Line(PropertyDeclaration(ns, element));
+        w.Outdent();
+        w.Line("}");
+        w.Line();
+        w.Line($"private Group{group} Extra{group} {{ get; init; }} = Group{group}.Empty;");
     }
 
     private static void ValidateNillableElements(TypeModel type)
@@ -143,15 +198,18 @@ public static class CSharpEmitter
     {
         var property = Naming.PropertyName(element.Name);
         var itemType = ElementItemType(ns, element);
-        if (element.Unbounded)
-        {
-            return element.MinOccurs == 0
-                ? $"public ImmutableArray<{itemType}> {property} {{ get; init; }} = [];"
-                : $"public required ImmutableArray<{itemType}> {property} {{ get; init; }}";
-        }
+        if (element is { Unbounded: true, MinOccurs: not 0 }) return $"public required ImmutableArray<{itemType}> {property} {{ get; init; }}";
         if (element.MinOccurs == 1 && !IsNullableType(itemType)) return $"public required {itemType} {property} {{ get; init; }}";
-        if (element.Type.Primitive == Primitive.StringList) return $"public {itemType} {property} {{ get; init; }} = [];";
-        return $"public {Nullable(itemType)} {property} {{ get; init; }}";
+        return $"public {OptionalPropertyType(ns, element)} {property} {{ get; init; }}{(IsArray(element) ? " = [];" : "")}";
+    }
+
+    private static bool IsArray(ElementModel element) => element.Unbounded || element.Type.Primitive == Primitive.StringList;
+
+    private static string OptionalPropertyType(NamespaceModel ns, ElementModel element)
+    {
+        var itemType = ElementItemType(ns, element);
+        if (element.Unbounded) return $"ImmutableArray<{itemType}>";
+        return element.Type.Primitive == Primitive.StringList ? itemType : Nullable(itemType);
     }
 
     private static void EmitParse(Writer w, string name, string element, string japanese, string prefix)
@@ -178,7 +236,7 @@ public static class CSharpEmitter
         w.Line("}");
     }
 
-    private static void EmitRead(Writer w, NamespaceModel ns, TypeModel type, string name)
+    private static void EmitRead(Writer w, NamespaceModel ns, TypeModel type, string name, ImmutableArray<ImmutableArray<ElementModel>> groups)
     {
         w.Line($"internal static {name} Read(JmaXmlReader r)");
         w.Line("{");
@@ -235,20 +293,18 @@ public static class CSharpEmitter
             w.Outdent();
             w.Line("}");
             w.Line("r.Exit(in scope);");
-            foreach (var element in type.Elements)
+            foreach (var element in type.Elements.Where(e => GroupIndexOf(groups, e) < 0))
             {
                 var local = Naming.LocalName(element.Name);
                 var property = Naming.PropertyName(element.Name);
                 var itemType = ElementItemType(ns, element);
-                if (element.Unbounded)
+                if (element.MinOccurs == 0)
                 {
-                    inits.Add(element.MinOccurs == 0
-                        ? $"{property} = {local}.ToImmutable(r),"
-                        : $"{property} = {local}.IsEmpty ? throw r.Missing(in scope, \"{element.Name}\") : {local}.ToImmutable(r),");
+                    inits.Add($"{OptionalInitializer(element)},");
                 }
-                else if (element.MinOccurs == 0)
+                else if (element.Unbounded)
                 {
-                    inits.Add(element.Type.Primitive == Primitive.StringList ? $"{property} = {local} ?? []," : $"{property} = {local},");
+                    inits.Add($"{property} = {local}.IsEmpty ? throw r.Missing(in scope, \"{element.Name}\") : {local}.ToImmutable(r),");
                 }
                 else if (IsNullableType(itemType))
                 {
@@ -260,6 +316,13 @@ public static class CSharpEmitter
                 }
             }
         }
+        for (var i = 0; i < groups.Length; i++)
+        {
+            var present = string.Join(" || ", groups[i].Select(e => e.Unbounded ? $"!{Naming.LocalName(e.Name)}.IsEmpty" : $"{Naming.LocalName(e.Name)} is not null"));
+            var members = string.Join(", ", groups[i].Select(OptionalInitializer));
+            w.Line($"var extra{i} = {present} ? new Group{i} {{ {members} }} : Group{i}.Empty;");
+            inits.Add($"Extra{i} = extra{i},");
+        }
         w.Line($"return new {name}");
         w.Line("{");
         w.Indent();
@@ -268,6 +331,18 @@ public static class CSharpEmitter
         w.Line("};");
         w.Outdent();
         w.Line("}");
+    }
+
+    private static string OptionalInitializer(ElementModel element)
+    {
+        var local = Naming.LocalName(element.Name);
+        var value = element switch
+        {
+            { Unbounded: true } => $"{local}.ToImmutable(r)",
+            { Type.Primitive: Primitive.StringList } => $"{local} ?? []",
+            _ => local,
+        };
+        return $"{Naming.PropertyName(element.Name)} = {value}";
     }
 
     private static string EmitSchemaInfo(SchemaModel schema, DictionaryModel dictionary)
