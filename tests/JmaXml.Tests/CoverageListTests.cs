@@ -23,8 +23,8 @@ public partial class CoverageListTests(ITestOutputHelper output)
 
     private static readonly HashSet<string> ElementsNeverObserved = new(StringComparer.Ordinal)
     {
-        "LongAxis", "ShortAxis", "Bearings", "WindScale", "ReliabilityValue", "ProbabilityOfAftershock",
-        "TargetDateTimeNotice", "OtherReport", "SunshinePart", "ReliabilityValuePart", "PrefectureList", "PrefectureCodeList", "SubPrefecture", "SubPrefectureCode", "SubPrefectureList", "SubPrefectureCodeList", "CityList", "CityCodeList", "SubCityCode", "EventClass",
+        "LongAxis", "ShortAxis", "Bearings", "WindScale", "ProbabilityOfAftershock",
+        "TargetDateTimeNotice", "OtherReport", "EventClass",
         "Aftershock", "Release", "Period", "CurrentHeight", "TargetMagnitude", "ObservationComment",
     };
 

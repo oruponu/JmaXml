@@ -67,6 +67,31 @@ public class SyntheticTests
     }
 
     [Fact]
+    public void Unobserved_group_members_of_Property_and_Area_are_read()
+    {
+        var body = Assert.IsType<Meteorology.Body>(Parse("flash-report-unobserved-elements.xml").Body);
+        var item = body.MeteorologicalInfos[0].MeteorologicalInfo[0].Item;
+        var property = item[0].Kind[0].Property[0];
+        var sunshine = Assert.Single(property.SunshinePart!.Sunshine);
+        Assert.Equal("前１時間の日照時間", sunshine.Type, StringComparer.Ordinal);
+        Assert.Equal(12f, sunshine.Value);
+        var reliability = Assert.Single(property.ReliabilityValuePart!.ReliabilityValue);
+        Assert.Equal("信頼度数値", reliability.Type, StringComparer.Ordinal);
+        Assert.Equal("78", reliability.Value, StringComparer.Ordinal);
+        var town = item[0].Area!;
+        Assert.Equal("網走支庁", town.SubPrefecture, StringComparer.Ordinal);
+        Assert.Equal("01540", town.SubPrefectureCode, StringComparer.Ordinal);
+        Assert.Equal("0154301", town.SubCityCode, StringComparer.Ordinal);
+        var region = item[2].Area!;
+        Assert.Equal(["北海道"], region.PrefectureList, StringComparer.Ordinal);
+        Assert.Equal(["01000"], region.PrefectureCodeList, StringComparer.Ordinal);
+        Assert.Equal(["網走支庁", "釧路支庁"], region.SubPrefectureList, StringComparer.Ordinal);
+        Assert.Equal(["01540", "01660"], region.SubPrefectureCodeList, StringComparer.Ordinal);
+        Assert.Equal(["美幌町", "弟子屈町"], region.CityList, StringComparer.Ordinal);
+        Assert.Equal(["0154300", "0166500"], region.CityCodeList, StringComparer.Ordinal);
+    }
+
+    [Fact]
     public void Climate_values_part_reads_the_sunshine_hours()
     {
         var report = Parse("weather-report-sunshine.xml");
