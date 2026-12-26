@@ -3,10 +3,10 @@ namespace JmaXml.Tests;
 public class AllocationTests
 {
     [Theory]
-    [InlineData("77_01_27_240613_VXSE45.xml", 77_000)]
-    [InlineData("32-39_11_05_240613_VXSE53.xml", 1_030_000)]
-    [InlineData("15_18_01_250630_VPWS50.xml", 11_800_000)]
-    [InlineData("73_03_01_220210_VPRN50.xml", 9_600_000)]
+    [InlineData("77_01_27_240613_VXSE45.xml", 68_300)]
+    [InlineData("32-39_11_05_240613_VXSE53.xml", 785_000)]
+    [InlineData("15_18_01_250630_VPWS50.xml", 10_680_000)]
+    [InlineData("73_03_01_220210_VPRN50.xml", 8_550_000)]
     public void Parse_allocates_within_budget(string file, long budget)
     {
         var xml = Fixtures.Sample(file);

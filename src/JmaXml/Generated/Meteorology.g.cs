@@ -647,13 +647,21 @@ public static partial class Meteorology
         /// <remarks>
         /// <para>複数の対象地域がある場合、この要素の子要素に記述する（将来の拡張用）</para>
         /// </remarks>
-        public Areas? Areas { get; init; }
+        public Areas? Areas
+        {
+            get => Extra0.Areas;
+            init { if (value is not null || Extra0.Areas is not null) Extra0 = Extra0 with { Areas = value }; }
+        }
 
         /// <summary>地点要素全体</summary>
         /// <remarks>
         /// <para>複数の対象地点がある場合、この要素の子要素に記述する（将来の拡張用）</para>
         /// </remarks>
-        public Stations? Stations { get; init; }
+        public Stations? Stations
+        {
+            get => Extra0.Stations;
+            init { if (value is not null || Extra0.Stations is not null) Extra0 = Extra0 with { Stations = value }; }
+        }
 
         /// <summary>地域名要素</summary>
         /// <remarks>
@@ -665,7 +673,11 @@ public static partial class Meteorology
         /// <remarks>
         /// <para>対象地点を示す</para>
         /// </remarks>
-        public Station? Station { get; init; }
+        public Station? Station
+        {
+            get => Extra0.Station;
+            init { if (value is not null || Extra0.Station is not null) Extra0 = Extra0 with { Station = value }; }
+        }
 
         /// <summary>内容の変更点の有無</summary>
         /// <remarks>
@@ -686,7 +698,11 @@ public static partial class Meteorology
         /// <item><description>一部</description></item>
         /// </list>
         /// </remarks>
-        public string? FullStatus { get; init; }
+        public string? FullStatus
+        {
+            get => Extra0.FullStatus;
+            init { if (value is not null || Extra0.FullStatus is not null) Extra0 = Extra0 with { FullStatus = value }; }
+        }
 
         /// <summary>編集識別子</summary>
         /// <remarks>
@@ -696,13 +712,34 @@ public static partial class Meteorology
         /// <item><description>1</description></item>
         /// </list>
         /// </remarks>
-        public string? EditingMark { get; init; }
+        public string? EditingMark
+        {
+            get => Extra0.EditingMark;
+            init { if (value is not null || Extra0.EditingMark is not null) Extra0 = Extra0 with { EditingMark = value }; }
+        }
 
         /// <summary>他情報参照</summary>
         /// <remarks>
         /// <para>土砂災害警戒情報などの発表状況を記載する</para>
         /// </remarks>
-        public ImmutableArray<string> OtherReport { get; init; } = [];
+        public ImmutableArray<string> OtherReport
+        {
+            get => Extra0.OtherReport;
+            init { if (value != ImmutableArray<string>.Empty || Extra0.OtherReport != ImmutableArray<string>.Empty) Extra0 = Extra0 with { OtherReport = value }; }
+        }
+
+        private sealed record Group0
+        {
+            public static readonly Group0 Empty = new();
+            public Areas? Areas { get; init; }
+            public Stations? Stations { get; init; }
+            public Station? Station { get; init; }
+            public string? FullStatus { get; init; }
+            public string? EditingMark { get; init; }
+            public ImmutableArray<string> OtherReport { get; init; } = [];
+        }
+
+        private Group0 Extra0 { get; init; } = Group0.Empty;
 
         internal static Item Read(JmaXmlReader r)
         {
@@ -740,17 +777,13 @@ public static partial class Meteorology
                 }
             }
             r.Exit(in scope);
+            var extra0 = areas is not null || stations is not null || station is not null || fullStatus is not null || editingMark is not null || !otherReport.IsEmpty ? new Group0 { Areas = areas, Stations = stations, Station = station, FullStatus = fullStatus, EditingMark = editingMark, OtherReport = otherReport.ToImmutable(r) } : Group0.Empty;
             return new Item
             {
                 Kind = kind.IsEmpty ? throw r.Missing(in scope, "Kind") : kind.ToImmutable(r),
-                Areas = areas,
-                Stations = stations,
                 Area = area,
-                Station = station,
                 ChangeStatus = changeStatus,
-                FullStatus = fullStatus,
-                EditingMark = editingMark,
-                OtherReport = otherReport.ToImmutable(r),
+                Extra0 = extra0,
             };
         }
     }
@@ -1077,19 +1110,41 @@ public static partial class Meteorology
         /// <remarks>
         /// <para>警報等の状況を記述する</para>
         /// </remarks>
-        public string? Condition { get; init; }
+        public string? Condition
+        {
+            get => Extra0.Condition;
+            init { if (value is not null || Extra0.Condition is not null) Extra0 = Extra0 with { Condition = value }; }
+        }
 
         /// <summary>日時</summary>
         /// <remarks>
         /// <para>警報等の発表の可能性のあるコマを記述</para>
         /// </remarks>
-        public ElementBasis.DateTime? DateTime { get; init; }
+        public ElementBasis.DateTime? DateTime
+        {
+            get => Extra0.DateTime;
+            init { if (value is not null || Extra0.DateTime is not null) Extra0 = Extra0 with { DateTime = value }; }
+        }
 
         /// <summary>文章形式の表現</summary>
         /// <remarks>
         /// <para>警報等の発表の可能性について文章で記述</para>
         /// </remarks>
-        public string? Sentence { get; init; }
+        public string? Sentence
+        {
+            get => Extra0.Sentence;
+            init { if (value is not null || Extra0.Sentence is not null) Extra0 = Extra0 with { Sentence = value }; }
+        }
+
+        private sealed record Group0
+        {
+            public static readonly Group0 Empty = new();
+            public string? Condition { get; init; }
+            public ElementBasis.DateTime? DateTime { get; init; }
+            public string? Sentence { get; init; }
+        }
+
+        private Group0 Extra0 { get; init; } = Group0.Empty;
 
         internal static NextKind Read(JmaXmlReader r)
         {
@@ -1117,13 +1172,12 @@ public static partial class Meteorology
                 }
             }
             r.Exit(in scope);
+            var extra0 = condition is not null || dateTime is not null || sentence is not null ? new Group0 { Condition = condition, DateTime = dateTime, Sentence = sentence } : Group0.Empty;
             return new NextKind
             {
                 Name = name ?? throw r.Missing(in scope, "Name"),
                 Code = code ?? throw r.Missing(in scope, "Code"),
-                Condition = condition,
-                DateTime = dateTime,
-                Sentence = sentence,
+                Extra0 = extra0,
             };
         }
     }
@@ -4101,7 +4155,11 @@ public static partial class Meteorology
         /// <remarks>
         /// <para>風向部分の内容を文章形式で示す</para>
         /// </remarks>
-        public Sentence? Sentence { get; init; }
+        public Sentence? Sentence
+        {
+            get => Extra0.Sentence;
+            init { if (value is not null || Extra0.Sentence is not null) Extra0 = Extra0 with { Sentence = value }; }
+        }
 
         /// <summary>卓越もしくは変化前</summary>
         /// <remarks>
@@ -4113,19 +4171,31 @@ public static partial class Meteorology
         /// <remarks>
         /// <para>断続的に発生する現象の内容を示す</para>
         /// </remarks>
-        public ImmutableArray<BaseWindDirection> Temporary { get; init; } = [];
+        public ImmutableArray<BaseWindDirection> Temporary
+        {
+            get => Extra0.Temporary;
+            init { if (value != ImmutableArray<BaseWindDirection>.Empty || Extra0.Temporary != ImmutableArray<BaseWindDirection>.Empty) Extra0 = Extra0 with { Temporary = value }; }
+        }
 
         /// <summary>変化後</summary>
         /// <remarks>
         /// <para>変化後の内容を示す</para>
         /// </remarks>
-        public ImmutableArray<BaseWindDirection> Becoming { get; init; } = [];
+        public ImmutableArray<BaseWindDirection> Becoming
+        {
+            get => Extra0.Becoming;
+            init { if (value != ImmutableArray<BaseWindDirection>.Empty || Extra0.Becoming != ImmutableArray<BaseWindDirection>.Empty) Extra0 = Extra0 with { Becoming = value }; }
+        }
 
         /// <summary>地域</summary>
         /// <remarks>
         /// <para>領域全体と同じ予報表現を行う一部領域の内容を示す</para>
         /// </remarks>
-        public ImmutableArray<SubAreaWindDirection> SubArea { get; init; } = [];
+        public ImmutableArray<SubAreaWindDirection> SubArea
+        {
+            get => Extra0.SubArea;
+            init { if (value != ImmutableArray<SubAreaWindDirection>.Empty || Extra0.SubArea != ImmutableArray<SubAreaWindDirection>.Empty) Extra0 = Extra0 with { SubArea = value }; }
+        }
 
         /// <summary>風向</summary>
         public ImmutableArray<ElementBasis.WindDirection> WindDirection { get; init; } = [];
@@ -4134,10 +4204,31 @@ public static partial class Meteorology
         /// <remarks>
         /// <para>発生時刻を示す</para>
         /// </remarks>
-        public DateTimeOffset? Time { get; init; }
+        public DateTimeOffset? Time
+        {
+            get => Extra0.Time;
+            init { if (value is not null || Extra0.Time is not null) Extra0 = Extra0 with { Time = value }; }
+        }
 
         /// <summary>注意事項・付加事項</summary>
-        public string? Remark { get; init; }
+        public string? Remark
+        {
+            get => Extra0.Remark;
+            init { if (value is not null || Extra0.Remark is not null) Extra0 = Extra0 with { Remark = value }; }
+        }
+
+        private sealed record Group0
+        {
+            public static readonly Group0 Empty = new();
+            public Sentence? Sentence { get; init; }
+            public ImmutableArray<BaseWindDirection> Temporary { get; init; } = [];
+            public ImmutableArray<BaseWindDirection> Becoming { get; init; } = [];
+            public ImmutableArray<SubAreaWindDirection> SubArea { get; init; } = [];
+            public DateTimeOffset? Time { get; init; }
+            public string? Remark { get; init; }
+        }
+
+        private Group0 Extra0 { get; init; } = Group0.Empty;
 
         internal static WindDirectionPart Read(JmaXmlReader r)
         {
@@ -4170,16 +4261,12 @@ public static partial class Meteorology
                 }
             }
             r.Exit(in scope);
+            var extra0 = sentence is not null || !temporary.IsEmpty || !becoming.IsEmpty || !subArea.IsEmpty || time is not null || remark is not null ? new Group0 { Sentence = sentence, Temporary = temporary.ToImmutable(r), Becoming = becoming.ToImmutable(r), SubArea = subArea.ToImmutable(r), Time = time, Remark = remark } : Group0.Empty;
             return new WindDirectionPart
             {
-                Sentence = sentence,
                 Base = @base,
-                Temporary = temporary.ToImmutable(r),
-                Becoming = becoming.ToImmutable(r),
-                SubArea = subArea.ToImmutable(r),
                 WindDirection = windDirection.ToImmutable(r),
-                Time = time,
-                Remark = remark,
+                Extra0 = extra0,
             };
         }
     }
@@ -4416,7 +4503,11 @@ public static partial class Meteorology
         /// <remarks>
         /// <para>風速部分の内容を文章形式で示す</para>
         /// </remarks>
-        public Sentence? Sentence { get; init; }
+        public Sentence? Sentence
+        {
+            get => Extra0.Sentence;
+            init { if (value is not null || Extra0.Sentence is not null) Extra0 = Extra0 with { Sentence = value }; }
+        }
 
         /// <summary>卓越もしくは変化前</summary>
         /// <remarks>
@@ -4428,22 +4519,38 @@ public static partial class Meteorology
         /// <remarks>
         /// <para>断続的に発生する現象の内容を示す</para>
         /// </remarks>
-        public ImmutableArray<BaseWindSpeed> Temporary { get; init; } = [];
+        public ImmutableArray<BaseWindSpeed> Temporary
+        {
+            get => Extra0.Temporary;
+            init { if (value != ImmutableArray<BaseWindSpeed>.Empty || Extra0.Temporary != ImmutableArray<BaseWindSpeed>.Empty) Extra0 = Extra0 with { Temporary = value }; }
+        }
 
         /// <summary>変化後</summary>
         /// <remarks>
         /// <para>変化後の内容を示す</para>
         /// </remarks>
-        public ImmutableArray<BaseWindSpeed> Becoming { get; init; } = [];
+        public ImmutableArray<BaseWindSpeed> Becoming
+        {
+            get => Extra0.Becoming;
+            init { if (value != ImmutableArray<BaseWindSpeed>.Empty || Extra0.Becoming != ImmutableArray<BaseWindSpeed>.Empty) Extra0 = Extra0 with { Becoming = value }; }
+        }
 
         /// <summary>地域</summary>
         /// <remarks>
         /// <para>領域全体と同じ予報表現を行う一部領域の内容を示す</para>
         /// </remarks>
-        public ImmutableArray<SubAreaWindSpeed> SubArea { get; init; } = [];
+        public ImmutableArray<SubAreaWindSpeed> SubArea
+        {
+            get => Extra0.SubArea;
+            init { if (value != ImmutableArray<SubAreaWindSpeed>.Empty || Extra0.SubArea != ImmutableArray<SubAreaWindSpeed>.Empty) Extra0 = Extra0 with { SubArea = value }; }
+        }
 
         /// <summary>風速</summary>
-        public ImmutableArray<ElementBasis.WindSpeed> WindSpeed { get; init; } = [];
+        public ImmutableArray<ElementBasis.WindSpeed> WindSpeed
+        {
+            get => Extra0.WindSpeed;
+            init { if (value != ImmutableArray<ElementBasis.WindSpeed>.Empty || Extra0.WindSpeed != ImmutableArray<ElementBasis.WindSpeed>.Empty) Extra0 = Extra0 with { WindSpeed = value }; }
+        }
 
         /// <summary>風速レベル</summary>
         /// <remarks>
@@ -4455,10 +4562,32 @@ public static partial class Meteorology
         /// <remarks>
         /// <para>発生時刻を示す</para>
         /// </remarks>
-        public DateTimeOffset? Time { get; init; }
+        public DateTimeOffset? Time
+        {
+            get => Extra0.Time;
+            init { if (value is not null || Extra0.Time is not null) Extra0 = Extra0 with { Time = value }; }
+        }
 
         /// <summary>注意事項・付加事項</summary>
-        public string? Remark { get; init; }
+        public string? Remark
+        {
+            get => Extra0.Remark;
+            init { if (value is not null || Extra0.Remark is not null) Extra0 = Extra0 with { Remark = value }; }
+        }
+
+        private sealed record Group0
+        {
+            public static readonly Group0 Empty = new();
+            public Sentence? Sentence { get; init; }
+            public ImmutableArray<BaseWindSpeed> Temporary { get; init; } = [];
+            public ImmutableArray<BaseWindSpeed> Becoming { get; init; } = [];
+            public ImmutableArray<SubAreaWindSpeed> SubArea { get; init; } = [];
+            public ImmutableArray<ElementBasis.WindSpeed> WindSpeed { get; init; } = [];
+            public DateTimeOffset? Time { get; init; }
+            public string? Remark { get; init; }
+        }
+
+        private Group0 Extra0 { get; init; } = Group0.Empty;
 
         internal static WindSpeedPart Read(JmaXmlReader r)
         {
@@ -4493,17 +4622,12 @@ public static partial class Meteorology
                 }
             }
             r.Exit(in scope);
+            var extra0 = sentence is not null || !temporary.IsEmpty || !becoming.IsEmpty || !subArea.IsEmpty || !windSpeed.IsEmpty || time is not null || remark is not null ? new Group0 { Sentence = sentence, Temporary = temporary.ToImmutable(r), Becoming = becoming.ToImmutable(r), SubArea = subArea.ToImmutable(r), WindSpeed = windSpeed.ToImmutable(r), Time = time, Remark = remark } : Group0.Empty;
             return new WindSpeedPart
             {
-                Sentence = sentence,
                 Base = @base,
-                Temporary = temporary.ToImmutable(r),
-                Becoming = becoming.ToImmutable(r),
-                SubArea = subArea.ToImmutable(r),
-                WindSpeed = windSpeed.ToImmutable(r),
                 WindSpeedLevel = windSpeedLevel.ToImmutable(r),
-                Time = time,
-                Remark = remark,
+                Extra0 = extra0,
             };
         }
     }
@@ -10078,25 +10202,57 @@ public static partial class Meteorology
         /// <remarks>
         /// <para>予報期間を超えて危険度又は警戒レベルが継続することを文章形式で示す</para>
         /// </remarks>
-        public Sentence? Sentence { get; init; }
+        public Sentence? Sentence
+        {
+            get => Extra0.Sentence;
+            init { if (value is not null || Extra0.Sentence is not null) Extra0 = Extra0 with { Sentence = value }; }
+        }
 
         /// <summary>ピーク時刻</summary>
         /// <remarks>
         /// <para>時系列では表現できないピーク時刻を記述する</para>
         /// </remarks>
-        public ForecastTerm? PeakTime { get; init; }
+        public ForecastTerm? PeakTime
+        {
+            get => Extra0.PeakTime;
+            init { if (value is not null || Extra0.PeakTime is not null) Extra0 = Extra0 with { PeakTime = value }; }
+        }
 
         /// <summary>特記事項</summary>
-        public Attention? Attention { get; init; }
+        public Attention? Attention
+        {
+            get => Extra0.Attention;
+            init { if (value is not null || Extra0.Attention is not null) Extra0 = Extra0 with { Attention = value }; }
+        }
 
         /// <summary>付加事項</summary>
-        public Addition? Addition { get; init; }
+        public Addition? Addition
+        {
+            get => Extra0.Addition;
+            init { if (value is not null || Extra0.Addition is not null) Extra0 = Extra0 with { Addition = value }; }
+        }
 
         /// <summary>地域</summary>
         /// <remarks>
         /// <para>三次細分を用いた表現をする場合</para>
         /// </remarks>
-        public ImmutableArray<LocalSignificancy> Local { get; init; } = [];
+        public ImmutableArray<LocalSignificancy> Local
+        {
+            get => Extra0.Local;
+            init { if (value != ImmutableArray<LocalSignificancy>.Empty || Extra0.Local != ImmutableArray<LocalSignificancy>.Empty) Extra0 = Extra0 with { Local = value }; }
+        }
+
+        private sealed record Group0
+        {
+            public static readonly Group0 Empty = new();
+            public Sentence? Sentence { get; init; }
+            public ForecastTerm? PeakTime { get; init; }
+            public Attention? Attention { get; init; }
+            public Addition? Addition { get; init; }
+            public ImmutableArray<LocalSignificancy> Local { get; init; } = [];
+        }
+
+        private Group0 Extra0 { get; init; } = Group0.Empty;
 
         internal static BaseSignificancy Read(JmaXmlReader r)
         {
@@ -10125,14 +10281,11 @@ public static partial class Meteorology
                 }
             }
             r.Exit(in scope);
+            var extra0 = sentence is not null || peakTime is not null || attention is not null || addition is not null || !local.IsEmpty ? new Group0 { Sentence = sentence, PeakTime = peakTime, Attention = attention, Addition = addition, Local = local.ToImmutable(r) } : Group0.Empty;
             return new BaseSignificancy
             {
                 Significancy = significancy.ToImmutable(r),
-                Sentence = sentence,
-                PeakTime = peakTime,
-                Attention = attention,
-                Addition = addition,
-                Local = local.ToImmutable(r),
+                Extra0 = extra0,
             };
         }
     }
@@ -10249,7 +10402,11 @@ public static partial class Meteorology
         /// <remarks>
         /// <para>予報期間を超えて危険度又は警戒レベルが継続することを文章形式で示す</para>
         /// </remarks>
-        public Sentence? Sentence { get; init; }
+        public Sentence? Sentence
+        {
+            get => Extra0.Sentence;
+            init { if (value is not null || Extra0.Sentence is not null) Extra0 = Extra0 with { Sentence = value }; }
+        }
 
         /// <summary>危険度の内容</summary>
         /// <remarks>
@@ -10273,7 +10430,20 @@ public static partial class Meteorology
         /// <remarks>
         /// <para>注意事項・付加事項等を示す</para>
         /// </remarks>
-        public string? Remark { get; init; }
+        public string? Remark
+        {
+            get => Extra0.Remark;
+            init { if (value is not null || Extra0.Remark is not null) Extra0 = Extra0 with { Remark = value }; }
+        }
+
+        private sealed record Group0
+        {
+            public static readonly Group0 Empty = new();
+            public Sentence? Sentence { get; init; }
+            public string? Remark { get; init; }
+        }
+
+        private Group0 Extra0 { get; init; } = Group0.Empty;
 
         internal static Significancy Read(JmaXmlReader r)
         {
@@ -10303,15 +10473,15 @@ public static partial class Meteorology
                 }
             }
             r.Exit(in scope);
+            var extra0 = sentence is not null || remark is not null ? new Group0 { Sentence = sentence, Remark = remark } : Group0.Empty;
             return new Significancy
             {
                 Type = type,
                 RefId = refID,
-                Sentence = sentence,
                 Name = name ?? throw r.Missing(in scope, "Name"),
                 Code = code ?? throw r.Missing(in scope, "Code"),
                 Condition = condition,
-                Remark = remark,
+                Extra0 = extra0,
             };
         }
     }

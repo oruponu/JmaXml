@@ -17,6 +17,9 @@ public static class CompactLayouts
 {
     public const int GroupSize = 8;
 
+    // Body elements are chosen by how often they occur in the bundled samples,
+    // to keep the total allocation of bodies and groups small without
+    // noticeably increasing it for any one kind of telegram.
     public static ImmutableArray<CompactLayout> Default { get; } =
     [
         new("jmx_mete", "type.Property",
@@ -32,6 +35,17 @@ public static class CompactLayouts
             "ClimateValuesPart",
         ]),
         new("jmx_mete", "type.Area", ["Code", "Prefecture", "PrefectureCode"]),
+        new("jmx_mete", "type.Item", ["Area", "ChangeStatus"]),
+        new("jmx_mete", "type.NextKind", []),
+        new("jmx_mete", "type.Significancy", ["Condition"]),
+        new("jmx_mete", "type.BaseSignificancy", ["Significancy"]),
+        new("jmx_mete", "type.WindDirectionPart", ["Base", "WindDirection"]),
+        new("jmx_mete", "type.WindSpeedPart", ["Base", "WindSpeedLevel"]),
+        new("jmx_seis", "type.IntensityPref", ["MaxInt", "Area"]),
+        new("jmx_seis", "type.IntensityCity", ["MaxInt", "IntensityStation"]),
+        new("jmx_seis", "type.IntensityStation", ["Int"]),
+        new("jmx_seis", "type.FirstHeight", ["ArrivalTime", "Condition", "Initial", "Revise"]),
+        new("jmx_ib", "type.area", ["Code"]),
     ];
 
     public static ImmutableArray<string> Validate(SchemaModel schema, ImmutableArray<CompactLayout> layouts)
