@@ -993,13 +993,21 @@ public static partial class Seismology
         /// <remarks>
         /// <para>第1波の到達予想時刻(早い方)を示す</para>
         /// </remarks>
-        public DateTimeOffset? ArrivalTimeFrom { get; init; }
+        public DateTimeOffset? ArrivalTimeFrom
+        {
+            get => Extra0.ArrivalTimeFrom;
+            init { if (value is not null || Extra0.ArrivalTimeFrom is not null) Extra0 = Extra0 with { ArrivalTimeFrom = value }; }
+        }
 
         /// <summary>到達時刻</summary>
         /// <remarks>
         /// <para>第1波の到達予想時刻(遅い方)を示す</para>
         /// </remarks>
-        public DateTimeOffset? ArrivalTimeTo { get; init; }
+        public DateTimeOffset? ArrivalTimeTo
+        {
+            get => Extra0.ArrivalTimeTo;
+            init { if (value is not null || Extra0.ArrivalTimeTo is not null) Extra0 = Extra0 with { ArrivalTimeTo = value }; }
+        }
 
         /// <summary>第1波の時刻</summary>
         public DateTimeOffset? ArrivalTime { get; init; }
@@ -1020,7 +1028,11 @@ public static partial class Seismology
         /// <remarks>
         /// <para>第1波の高さの値を示す</para>
         /// </remarks>
-        public ElementBasis.TsunamiHeight? TsunamiHeight { get; init; }
+        public ElementBasis.TsunamiHeight? TsunamiHeight
+        {
+            get => Extra0.TsunamiHeight;
+            init { if (value is not null || Extra0.TsunamiHeight is not null) Extra0 = Extra0 with { TsunamiHeight = value }; }
+        }
 
         /// <summary>修正情報</summary>
         /// <remarks>
@@ -1032,7 +1044,22 @@ public static partial class Seismology
         /// <remarks>
         /// <para>第1波の周期を示す</para>
         /// </remarks>
-        public float? Period { get; init; }
+        public float? Period
+        {
+            get => Extra0.Period;
+            init { if (value is not null || Extra0.Period is not null) Extra0 = Extra0 with { Period = value }; }
+        }
+
+        private sealed record Group0
+        {
+            public static readonly Group0 Empty = new();
+            public DateTimeOffset? ArrivalTimeFrom { get; init; }
+            public DateTimeOffset? ArrivalTimeTo { get; init; }
+            public ElementBasis.TsunamiHeight? TsunamiHeight { get; init; }
+            public float? Period { get; init; }
+        }
+
+        private Group0 Extra0 { get; init; } = Group0.Empty;
 
         internal static FirstHeight Read(JmaXmlReader r)
         {
@@ -1069,16 +1096,14 @@ public static partial class Seismology
                 }
             }
             r.Exit(in scope);
+            var extra0 = arrivalTimeFrom is not null || arrivalTimeTo is not null || tsunamiHeight is not null || period is not null ? new Group0 { ArrivalTimeFrom = arrivalTimeFrom, ArrivalTimeTo = arrivalTimeTo, TsunamiHeight = tsunamiHeight, Period = period } : Group0.Empty;
             return new FirstHeight
             {
-                ArrivalTimeFrom = arrivalTimeFrom,
-                ArrivalTimeTo = arrivalTimeTo,
                 ArrivalTime = arrivalTime,
                 Condition = condition,
                 Initial = initial,
-                TsunamiHeight = tsunamiHeight,
                 Revise = revise,
-                Period = period,
+                Extra0 = extra0,
             };
         }
     }
@@ -1595,43 +1620,85 @@ public static partial class Seismology
         /// <remarks>
         /// <para>予報カテゴリーの要素を示す</para>
         /// </remarks>
-        public Category? Category { get; init; }
+        public Category? Category
+        {
+            get => Extra0.Category;
+            init { if (value is not null || Extra0.Category is not null) Extra0 = Extra0 with { Category = value }; }
+        }
 
         /// <summary>最大震度</summary>
         public string? MaxInt { get; init; }
 
         /// <summary>最大長周期地震動階級（全周期）</summary>
-        public string? MaxLgInt { get; init; }
+        public string? MaxLgInt
+        {
+            get => Extra0.MaxLgInt;
+            init { if (value is not null || Extra0.MaxLgInt is not null) Extra0 = Extra0 with { MaxLgInt = value }; }
+        }
 
         /// <summary>予測震度</summary>
-        public ForecastInt? ForecastInt { get; init; }
+        public ForecastInt? ForecastInt
+        {
+            get => Extra0.ForecastInt;
+            init { if (value is not null || Extra0.ForecastInt is not null) Extra0 = Extra0 with { ForecastInt = value }; }
+        }
 
         /// <summary>予測長周期地震動階級</summary>
-        public ForecastLgInt? ForecastLgInt { get; init; }
+        public ForecastLgInt? ForecastLgInt
+        {
+            get => Extra0.ForecastLgInt;
+            init { if (value is not null || Extra0.ForecastLgInt is not null) Extra0 = Extra0 with { ForecastLgInt = value }; }
+        }
 
         /// <summary>到達予想時刻</summary>
         /// <remarks>
         /// <para>到達予想時刻を示す(現状使用しない)</para>
         /// </remarks>
-        public DateTimeOffset? ArrivalTime { get; init; }
+        public DateTimeOffset? ArrivalTime
+        {
+            get => Extra0.ArrivalTime;
+            init { if (value is not null || Extra0.ArrivalTime is not null) Extra0 = Extra0 with { ArrivalTime = value }; }
+        }
 
         /// <summary>状況</summary>
         /// <remarks>
         /// <para>状況等を示す</para>
         /// </remarks>
-        public string? Condition { get; init; }
+        public string? Condition
+        {
+            get => Extra0.Condition;
+            init { if (value is not null || Extra0.Condition is not null) Extra0 = Extra0 with { Condition = value }; }
+        }
 
         /// <summary>修正情報</summary>
         /// <remarks>
         /// <para>修正が発生した場合に記載する</para>
         /// </remarks>
-        public string? Revise { get; init; }
+        public string? Revise
+        {
+            get => Extra0.Revise;
+            init { if (value is not null || Extra0.Revise is not null) Extra0 = Extra0 with { Revise = value }; }
+        }
 
         /// <summary>地域要素</summary>
         /// <remarks>
         /// <para>地域の諸要素を示す</para>
         /// </remarks>
         public ImmutableArray<IntensityArea> Area { get; init; } = [];
+
+        private sealed record Group0
+        {
+            public static readonly Group0 Empty = new();
+            public Category? Category { get; init; }
+            public string? MaxLgInt { get; init; }
+            public ForecastInt? ForecastInt { get; init; }
+            public ForecastLgInt? ForecastLgInt { get; init; }
+            public DateTimeOffset? ArrivalTime { get; init; }
+            public string? Condition { get; init; }
+            public string? Revise { get; init; }
+        }
+
+        private Group0 Extra0 { get; init; } = Group0.Empty;
 
         internal static IntensityPref Read(JmaXmlReader r)
         {
@@ -1676,19 +1743,14 @@ public static partial class Seismology
                 }
             }
             r.Exit(in scope);
+            var extra0 = category is not null || maxLgInt is not null || forecastInt is not null || forecastLgInt is not null || arrivalTime is not null || condition is not null || revise is not null ? new Group0 { Category = category, MaxLgInt = maxLgInt, ForecastInt = forecastInt, ForecastLgInt = forecastLgInt, ArrivalTime = arrivalTime, Condition = condition, Revise = revise } : Group0.Empty;
             return new IntensityPref
             {
                 Name = name ?? throw r.Missing(in scope, "Name"),
                 Code = code ?? throw r.Missing(in scope, "Code"),
-                Category = category,
                 MaxInt = maxInt,
-                MaxLgInt = maxLgInt,
-                ForecastInt = forecastInt,
-                ForecastLgInt = forecastLgInt,
-                ArrivalTime = arrivalTime,
-                Condition = condition,
-                Revise = revise,
                 Area = area.ToImmutable(r),
+                Extra0 = extra0,
             };
         }
     }
@@ -1826,7 +1888,11 @@ public static partial class Seismology
         /// <remarks>
         /// <para>予報カテゴリーの要素を示す(現状使用しない)</para>
         /// </remarks>
-        public Category? Category { get; init; }
+        public Category? Category
+        {
+            get => Extra0.Category;
+            init { if (value is not null || Extra0.Category is not null) Extra0 = Extra0 with { Category = value }; }
+        }
 
         /// <summary>最大震度</summary>
         /// <remarks>
@@ -1835,37 +1901,75 @@ public static partial class Seismology
         public string? MaxInt { get; init; }
 
         /// <summary>最大長周期地震動階級（全周期）</summary>
-        public string? MaxLgInt { get; init; }
+        public string? MaxLgInt
+        {
+            get => Extra0.MaxLgInt;
+            init { if (value is not null || Extra0.MaxLgInt is not null) Extra0 = Extra0 with { MaxLgInt = value }; }
+        }
 
         /// <summary>予測震度</summary>
-        public ForecastInt? ForecastInt { get; init; }
+        public ForecastInt? ForecastInt
+        {
+            get => Extra0.ForecastInt;
+            init { if (value is not null || Extra0.ForecastInt is not null) Extra0 = Extra0 with { ForecastInt = value }; }
+        }
 
         /// <summary>予測長周期地震動階級</summary>
-        public ForecastLgInt? ForecastLgInt { get; init; }
+        public ForecastLgInt? ForecastLgInt
+        {
+            get => Extra0.ForecastLgInt;
+            init { if (value is not null || Extra0.ForecastLgInt is not null) Extra0 = Extra0 with { ForecastLgInt = value }; }
+        }
 
         /// <summary>到達予想時刻</summary>
         /// <remarks>
         /// <para>到達予想時刻を示す(現状使用しない)</para>
         /// </remarks>
-        public DateTimeOffset? ArrivalTime { get; init; }
+        public DateTimeOffset? ArrivalTime
+        {
+            get => Extra0.ArrivalTime;
+            init { if (value is not null || Extra0.ArrivalTime is not null) Extra0 = Extra0 with { ArrivalTime = value }; }
+        }
 
         /// <summary>状況</summary>
         /// <remarks>
         /// <para>状況等を示す</para>
         /// </remarks>
-        public string? Condition { get; init; }
+        public string? Condition
+        {
+            get => Extra0.Condition;
+            init { if (value is not null || Extra0.Condition is not null) Extra0 = Extra0 with { Condition = value }; }
+        }
 
         /// <summary>修正情報</summary>
         /// <remarks>
         /// <para>修正が発生した場合に記載する</para>
         /// </remarks>
-        public string? Revise { get; init; }
+        public string? Revise
+        {
+            get => Extra0.Revise;
+            init { if (value is not null || Extra0.Revise is not null) Extra0 = Extra0 with { Revise = value }; }
+        }
 
         /// <summary>観測点要素</summary>
         /// <remarks>
         /// <para>観測点の諸要素を示す</para>
         /// </remarks>
         public ImmutableArray<IntensityStation> IntensityStation { get; init; } = [];
+
+        private sealed record Group0
+        {
+            public static readonly Group0 Empty = new();
+            public Category? Category { get; init; }
+            public string? MaxLgInt { get; init; }
+            public ForecastInt? ForecastInt { get; init; }
+            public ForecastLgInt? ForecastLgInt { get; init; }
+            public DateTimeOffset? ArrivalTime { get; init; }
+            public string? Condition { get; init; }
+            public string? Revise { get; init; }
+        }
+
+        private Group0 Extra0 { get; init; } = Group0.Empty;
 
         internal static IntensityCity Read(JmaXmlReader r)
         {
@@ -1910,19 +2014,14 @@ public static partial class Seismology
                 }
             }
             r.Exit(in scope);
+            var extra0 = category is not null || maxLgInt is not null || forecastInt is not null || forecastLgInt is not null || arrivalTime is not null || condition is not null || revise is not null ? new Group0 { Category = category, MaxLgInt = maxLgInt, ForecastInt = forecastInt, ForecastLgInt = forecastLgInt, ArrivalTime = arrivalTime, Condition = condition, Revise = revise } : Group0.Empty;
             return new IntensityCity
             {
                 Name = name ?? throw r.Missing(in scope, "Name"),
                 Code = code ?? throw r.Missing(in scope, "Code"),
-                Category = category,
                 MaxInt = maxInt,
-                MaxLgInt = maxLgInt,
-                ForecastInt = forecastInt,
-                ForecastLgInt = forecastLgInt,
-                ArrivalTime = arrivalTime,
-                Condition = condition,
-                Revise = revise,
                 IntensityStation = intensityStation.ToImmutable(r),
+                Extra0 = extra0,
             };
         }
     }
@@ -1943,31 +2042,68 @@ public static partial class Seismology
         public string? Int { get; init; }
 
         /// <summary>計測震度</summary>
-        public float? K { get; init; }
+        public float? K
+        {
+            get => Extra0.K;
+            init { if (value is not null || Extra0.K is not null) Extra0 = Extra0 with { K = value }; }
+        }
 
         /// <summary>長周期地震動階級（全周期）</summary>
         /// <remarks>
         /// <para>長周期地震動階級を示す（全周期）</para>
         /// </remarks>
-        public string? LgInt { get; init; }
+        public string? LgInt
+        {
+            get => Extra0.LgInt;
+            init { if (value is not null || Extra0.LgInt is not null) Extra0 = Extra0 with { LgInt = value }; }
+        }
 
         /// <summary>長周期地震動の周期別階級</summary>
-        public ImmutableArray<LgIntPerPeriod> LgIntPerPeriod { get; init; } = [];
+        public ImmutableArray<LgIntPerPeriod> LgIntPerPeriod
+        {
+            get => Extra0.LgIntPerPeriod;
+            init { if (value != ImmutableArray<LgIntPerPeriod>.Empty || Extra0.LgIntPerPeriod != ImmutableArray<LgIntPerPeriod>.Empty) Extra0 = Extra0 with { LgIntPerPeriod = value }; }
+        }
 
         /// <summary>絶対速度応答スペクトルの最大値（全周期）</summary>
         /// <remarks>
         /// <para>絶対速度応答スペクトルの最大値を示す（全周期）</para>
         /// </remarks>
-        public Sva? Sva { get; init; }
+        public Sva? Sva
+        {
+            get => Extra0.Sva;
+            init { if (value is not null || Extra0.Sva is not null) Extra0 = Extra0 with { Sva = value }; }
+        }
 
         /// <summary>絶対速度応答スペクトルの周期帯における最大値</summary>
-        public ImmutableArray<SvaPerPeriod> SvaPerPeriod { get; init; } = [];
+        public ImmutableArray<SvaPerPeriod> SvaPerPeriod
+        {
+            get => Extra0.SvaPerPeriod;
+            init { if (value != ImmutableArray<SvaPerPeriod>.Empty || Extra0.SvaPerPeriod != ImmutableArray<SvaPerPeriod>.Empty) Extra0 = Extra0 with { SvaPerPeriod = value }; }
+        }
 
         /// <summary>修正情報</summary>
         /// <remarks>
         /// <para>修正が発生した場合に記載する</para>
         /// </remarks>
-        public string? Revise { get; init; }
+        public string? Revise
+        {
+            get => Extra0.Revise;
+            init { if (value is not null || Extra0.Revise is not null) Extra0 = Extra0 with { Revise = value }; }
+        }
+
+        private sealed record Group0
+        {
+            public static readonly Group0 Empty = new();
+            public float? K { get; init; }
+            public string? LgInt { get; init; }
+            public ImmutableArray<LgIntPerPeriod> LgIntPerPeriod { get; init; } = [];
+            public Sva? Sva { get; init; }
+            public ImmutableArray<SvaPerPeriod> SvaPerPeriod { get; init; } = [];
+            public string? Revise { get; init; }
+        }
+
+        private Group0 Extra0 { get; init; } = Group0.Empty;
 
         internal static IntensityStation Read(JmaXmlReader r)
         {
@@ -2005,17 +2141,13 @@ public static partial class Seismology
                 }
             }
             r.Exit(in scope);
+            var extra0 = k is not null || lgInt is not null || !lgIntPerPeriod.IsEmpty || sva is not null || !svaPerPeriod.IsEmpty || revise is not null ? new Group0 { K = k, LgInt = lgInt, LgIntPerPeriod = lgIntPerPeriod.ToImmutable(r), Sva = sva, SvaPerPeriod = svaPerPeriod.ToImmutable(r), Revise = revise } : Group0.Empty;
             return new IntensityStation
             {
                 Name = name ?? throw r.Missing(in scope, "Name"),
                 Code = code ?? throw r.Missing(in scope, "Code"),
                 Int = @int,
-                K = k,
-                LgInt = lgInt,
-                LgIntPerPeriod = lgIntPerPeriod.ToImmutable(r),
-                Sva = sva,
-                SvaPerPeriod = svaPerPeriod.ToImmutable(r),
-                Revise = revise,
+                Extra0 = extra0,
             };
         }
     }

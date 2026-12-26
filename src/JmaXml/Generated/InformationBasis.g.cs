@@ -551,19 +551,46 @@ public static partial class InformationBasis
         /// <remarks>
         /// <para>台風と低気圧の対象地域（円）を示す。</para>
         /// </remarks>
-        public ImmutableArray<ElementBasis.Circle> Circle { get; init; } = [];
+        public ImmutableArray<ElementBasis.Circle> Circle
+        {
+            get => Extra0.Circle;
+            init { if (value != ImmutableArray<ElementBasis.Circle>.Empty || Extra0.Circle != ImmutableArray<ElementBasis.Circle>.Empty) Extra0 = Extra0 with { Circle = value }; }
+        }
 
         /// <summary>対象地域（点）の座標</summary>
-        public ImmutableArray<ElementBasis.Coordinate> Coordinate { get; init; } = [];
+        public ImmutableArray<ElementBasis.Coordinate> Coordinate
+        {
+            get => Extra0.Coordinate;
+            init { if (value != ImmutableArray<ElementBasis.Coordinate>.Empty || Extra0.Coordinate != ImmutableArray<ElementBasis.Coordinate>.Empty) Extra0 = Extra0 with { Coordinate = value }; }
+        }
 
         /// <summary>対象地域(線)の座標</summary>
         /// <remarks>
         /// <para>対象地域（線）の座標を示す。</para>
         /// </remarks>
-        public ImmutableArray<ElementBasis.Coordinate> Line { get; init; } = [];
+        public ImmutableArray<ElementBasis.Coordinate> Line
+        {
+            get => Extra0.Line;
+            init { if (value != ImmutableArray<ElementBasis.Coordinate>.Empty || Extra0.Line != ImmutableArray<ElementBasis.Coordinate>.Empty) Extra0 = Extra0 with { Line = value }; }
+        }
 
         /// <summary>対象地域（多角形）の座標</summary>
-        public ImmutableArray<ElementBasis.Coordinate> Polygon { get; init; } = [];
+        public ImmutableArray<ElementBasis.Coordinate> Polygon
+        {
+            get => Extra0.Polygon;
+            init { if (value != ImmutableArray<ElementBasis.Coordinate>.Empty || Extra0.Polygon != ImmutableArray<ElementBasis.Coordinate>.Empty) Extra0 = Extra0 with { Polygon = value }; }
+        }
+
+        private sealed record Group0
+        {
+            public static readonly Group0 Empty = new();
+            public ImmutableArray<ElementBasis.Circle> Circle { get; init; } = [];
+            public ImmutableArray<ElementBasis.Coordinate> Coordinate { get; init; } = [];
+            public ImmutableArray<ElementBasis.Coordinate> Line { get; init; } = [];
+            public ImmutableArray<ElementBasis.Coordinate> Polygon { get; init; } = [];
+        }
+
+        private Group0 Extra0 { get; init; } = Group0.Empty;
 
         internal static Area Read(JmaXmlReader r)
         {
@@ -590,14 +617,12 @@ public static partial class InformationBasis
                 }
             }
             r.Exit(in scope);
+            var extra0 = !circle.IsEmpty || !coordinate.IsEmpty || !line.IsEmpty || !polygon.IsEmpty ? new Group0 { Circle = circle.ToImmutable(r), Coordinate = coordinate.ToImmutable(r), Line = line.ToImmutable(r), Polygon = polygon.ToImmutable(r) } : Group0.Empty;
             return new Area
             {
                 Name = name ?? throw r.Missing(in scope, "Name"),
                 Code = code,
-                Circle = circle.ToImmutable(r),
-                Coordinate = coordinate.ToImmutable(r),
-                Line = line.ToImmutable(r),
-                Polygon = polygon.ToImmutable(r),
+                Extra0 = extra0,
             };
         }
     }
