@@ -47,7 +47,24 @@ public sealed record Report
     public static Report Parse(string xml)
     {
         ArgumentNullException.ThrowIfNull(xml);
-        using var reader = XmlReader.Create(new StringReader(xml), Settings);
+        if (ReportCursor.CanRead(xml))
+        {
+            using var cursor = new ReportCursor(xml);
+            try
+            {
+                if (cursor.Start())
+                {
+                    var report = Read(new JmaXmlReader<TextOrXml>(cursor));
+                    cursor.Finish();
+                    return report;
+                }
+            }
+            catch (ReportCursor.UseXmlReaderException)
+            {
+                // XmlReader cannot take over at this point, such as in the root start tag, so read the telegram again from the start.
+            }
+        }
+        using var reader = CreateReader(xml);
         return ParseDocument(reader);
     }
 
@@ -107,6 +124,8 @@ public sealed record Report
             ? Read(JmaXmlReader<XmlOnly>.Open(reader, "Report", XmlNamespaces.Jmx))
             : Read(JmaXmlReader<TextOrXml>.Open(reader, "Report", XmlNamespaces.Jmx));
     }
+
+    internal static XmlReader CreateReader(string xml) => XmlReader.Create(new StringReader(xml), Settings);
 
     private static Report ParseDocument(XmlReader reader)
     {

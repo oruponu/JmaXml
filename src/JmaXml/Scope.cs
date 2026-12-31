@@ -9,4 +9,6 @@ internal struct Scope(int depth, bool empty, int line, int position, int sibling
     public bool Entered { get; set; }
     public int SiblingStart { get; } = siblingStart;
     public Dictionary<string, int>? Siblings { get; set; }
+    public bool FromCursor { get; init; }
+    public bool RevisitChild { get; set; }
 }

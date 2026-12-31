@@ -7,6 +7,7 @@ namespace JmaXml.Tests;
 public class InputConsistencyTests
 {
     private static readonly JsonSerializerOptions Options = new() { NumberHandling = JsonNumberHandling.AllowNamedFloatingPointLiterals };
+    private const string Xsi = "xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance'";
 
     [Fact]
     public void Every_official_sample_reads_the_same_from_a_string_and_a_text_reader()
@@ -30,11 +31,37 @@ public class InputConsistencyTests
             "<!-- c -->", "<![CDATA[x]]>", "<?target?>", "<!DOCTYPE Report>",
         ];
         var xml = Skeleton.Report(Skeleton.SeisBody(content));
+        string[] invalid =
+        [
+            xml.Replace("<Report ", "<Reports ").Replace("</Report>", "</Reports>"),
+            xml.Replace("<Report ", "<Report xmlns:jmx='' "),
+            xml.Replace("<Report ", "<Report xmlns:jmx_add='' "),
+            xml.Replace("<Report ", "<Report xmlns:xsi='' "),
+            xml.Replace("<Control>", "<Control><jmx_eb:Extra/>"),
+        ];
         var random = new Random(20261228);
         var broken = Enumerable.Range(0, xml.Length).SelectMany(i => new[] { xml[..i], xml.Remove(i, 1) })
             .Concat(fragments.SelectMany(f => new[] { f + xml, xml + f }))
+            .Concat(invalid)
             .Concat(Enumerable.Range(0, 4000).Select(_ => xml.Insert(random.Next(xml.Length + 1), fragments[random.Next(fragments.Length)])));
         Parallel.ForEach(broken, text => Assert.Equal(FromTextReader(text), FromString(text), StringComparer.Ordinal));
+    }
+
+    [Theory]
+    [InlineData($"<TargetDateTime xsi:nil='true' {Xsi}/>")]
+    [InlineData($"<TargetDateTime {Xsi} xsi:nil='true'>ignored</TargetDateTime>")]
+    [InlineData($"<TargetDateTime {Xsi} xsi:nil='true'><f:Extra xmlns:f='urn:x'/></TargetDateTime>")]
+    [InlineData($"<TargetDateTime {Xsi} xsi:nil='1'/>")]
+    [InlineData($"<TargetDateTime {Xsi} xsi:nil='false'>2026-01-01T09:00:00+09:00</TargetDateTime>")]
+    [InlineData($"<TargetDateTime {Xsi} xsi:nil='abc'/>")]
+    [InlineData("<TargetDateTime xsi:nil='true'/>")]
+    [InlineData($"<Unknown {Xsi}/><TargetDateTime xsi:nil='true'/>")]
+    public void A_nil_date_gives_the_same_outcome_from_a_string_and_a_text_reader(string date)
+    {
+        var head = Skeleton.Head.Replace("<TargetDateTime>2026-01-01T09:00:00+09:00</TargetDateTime>", date);
+        var xml = Skeleton.Report(Skeleton.SeisBody("<Text>本文</Text>"), head: head);
+        Assert.Contains(date, xml, StringComparison.Ordinal);
+        Assert.Equal(FromTextReader(xml), FromString(xml), StringComparer.Ordinal);
     }
 
     private static string FromString(string xml) => Outcome(() => Report.Parse(xml));
