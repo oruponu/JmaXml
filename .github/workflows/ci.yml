@@ -22,3 +22,5 @@ jobs:
       - run: dotnet run --project tools/JmaXml.Generator --configuration Release --no-build -- --check
       - run: dotnet format --verify-no-changes --no-restore
       - run: dotnet pack src/JmaXml --configuration Release --no-build --output artifacts
+      # Covers the branch that the Parse methods take under Native AOT.
+      - run: dotnet test --configuration Release -p:DynamicCodeSupport=false
