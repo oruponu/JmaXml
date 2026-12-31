@@ -6,16 +6,16 @@
 [![NuGet](https://img.shields.io/nuget/v/JmaXml.svg)](https://www.nuget.org/packages/JmaXml)
 [![CI](https://github.com/oruponu/JmaXml/actions/workflows/ci.yml/badge.svg)](https://github.com/oruponu/JmaXml/actions/workflows/ci.yml)
 
-A .NET library that parses JMA (Japan Meteorological Agency) disaster information XML messages into strongly typed, immutable models generated from the official XML schemas and data dictionary. It covers every body type (meteorology, seismology and volcanology), uses a forward-only `XmlReader` without building a DOM, and is Native AOT- and trim-compatible. This is not an official JMA product. The documentation below is in Japanese.
+A .NET library that parses JMA (Japan Meteorological Agency) disaster information XML messages into strongly typed, immutable models generated from the official XML schemas and data dictionary. It covers every body type (meteorology, seismology and volcanology), reads messages without building a DOM, and is Native AOT- and trim-compatible. This is not an official JMA product. The documentation below is in Japanese.
 
 ## 概要
 
 JmaXml は気象庁が公開している[気象庁防災情報XMLフォーマット](https://xml.kishou.go.jp/)の XML スキーマ（XSD）と辞書から、型とパーサーを自動生成しています。
 
-- **気象・地震・火山の電文に対応**：気象・地震・火山の 3 種類の内容部（`Body`）と、共通の管理部（`Control`）・ヘッダ部（`Head`）を型で表します。同梱した公式サンプル電文がすべて読み込めることを、テストで確認しています。
+- **気象・地震・火山の電文に対応**：気象・地震・火山の 3 種類の内容部（`Body`）と、共通の管理部（`Control`）・ヘッダ部（`Head`）を型で表現します。同梱した公式サンプル電文がすべて読み込めることを、テストで確認しています。
 - **イミュータブルな型**：`sealed record` と `init` 専用プロパティで構成され、コレクションには `ImmutableArray<T>` を採用しています。XSD の出現回数と nillable の指定をプロパティの型に反映しているため、必須の要素は nillable なものを除いて非 null として扱えます。
-- **辞書由来のドキュメントコメント**：各型・プロパティに辞書の名称と説明が付いており、IDE で要素の意味を確認できます。
-- **DOM を構築しない**：`XmlReader` で電文を先頭から 1 回だけ走査し、生成した型に直接読み込みます。
+- **辞書由来のドキュメントコメント**：各型・プロパティに辞書の名称と説明が付与されており、IDE で要素の意味を確認できます。
+- **DOM を構築しない**：電文を先頭から読み進め、生成した型に直接読み込みます。`string` は文字列を直接読み（コメントや文字参照などを含む電文を除く）、`Stream`・`TextReader`・`XmlReader` は `XmlReader` で読みます。
 - **Native AOT とトリミングに対応**：実行時にリフレクションを使用せず、生成したコードで値を読み込みます。
 - **診断しやすい例外**：必須の要素・属性が無い電文や値を変換できない電文を読み込むと、問題の位置を示すパス・行番号・行内の位置を持つ `JmaXmlException` をスローします。
 
@@ -30,7 +30,7 @@ JmaXml は気象庁が公開している[気象庁防災情報XMLフォーマッ
 - `xs:any`（`addition1`）の内容の読み込み
 - BUFR 形式の電文の読み込み
 - 非同期 API
-  - 電文は大きいものでも数 MB で、読み込みは[性能](#性能)のとおり数十ミリ秒以内で終わります。非同期の `XmlReader` に対応するには、生成したコードを含む読み込みのコードを非同期用にもう 1 組用意する必要があります。そのため同期 API だけを提供しています。
+  - 電文は大きいものでも数 MB で、読み込みは[性能](#性能)のとおり数十ミリ秒以内で完了します。非同期の `XmlReader` に対応するには、生成したコードを含む読み込みのコードを非同期用にもう 1 組用意する必要があります。そのため同期 API だけを提供しています。
   - ネットワークから受信する場合は、電文全体を非同期に受信してから `Report.Parse` に渡してください。
 
 ## システム要件
@@ -83,7 +83,7 @@ switch (report.Body)
 
 `Report.Parse` は XML 文字列（`string`）・`Stream`・`TextReader`・`XmlReader` を受け取ります。`string` には、ファイルのパスではなく電文の XML そのものを渡します。
 
-`Control.Parse`・`InformationBasis.Head.Parse`・`Seismology.Body.Parse`（`Meteorology`・`Volcanology` も同様）を使うと、電文の一部だけを `XmlReader` から読み込めます。次の例では管理部とヘッダ部だけを読み込み、内容部は読みません。
+`Control.Parse`・`InformationBasis.Head.Parse`・`Seismology.Body.Parse`（`Meteorology`・`Volcanology` も同様）を使用すると、電文の一部だけを `XmlReader` から読み込めます。次の例では管理部とヘッダ部だけを読み込み、内容部は読みません。
 
 ```csharp
 using System.Xml;
@@ -98,7 +98,7 @@ var control = Control.Parse(reader);
 var head = InformationBasis.Head.Parse(reader);
 ```
 
-`Control.Parse` を呼んだ後、`XmlReader` は `Control` の終了タグの次のノードに位置します。続けて `InformationBasis.Head.Parse` を呼ぶと、空白やコメントを読み飛ばして次の要素が `Head` であることを確かめてから読み込みます。間に `reader.ReadToFollowing("Head")` を挟まないでください。`Control` の次のノードが `Head` の開始タグである場合（改行の無い電文など）、`ReadToFollowing` はその開始タグを読み飛ばして後ろの `Head` を探します。その後で `InformationBasis.Head.Parse` を呼ぶと `JmaXmlException` になります。
+`Control.Parse` を呼んだ後、`XmlReader` は `Control` の終了タグの次のノードに位置します。続けて `InformationBasis.Head.Parse` を呼ぶと、空白やコメントを読み飛ばして次の要素が `Head` であることを確認してから読み込みます。間に `reader.ReadToFollowing("Head")` を挟まないでください。`Control` の次のノードが `Head` の開始タグである場合（改行の無い電文など）、`ReadToFollowing` はその開始タグを読み飛ばして後ろの `Head` を検索します。その後で `InformationBasis.Head.Parse` を呼ぶと `JmaXmlException` になります。
 
 ## XSD と C# の対応
 
@@ -141,29 +141,29 @@ XML 名前空間ごとに静的クラスを設け、型をその入れ子の型�
 
 ## 読み込みの規則
 
-XSD による検証は行わず、次の「例外」の表にある項目だけを検査します。そのため、読み込みに成功しても電文が XSD のすべての制約を満たすとは限りません。
+XSD で検証せず、次の「例外」の表にある項目だけを検査します。そのため、読み込みに成功しても電文が XSD のすべての制約を満たすとは限りません。
 
 - 子要素の順序は検査しません。
 - 将来的に要素や属性が追加されても読み込みが失敗しないように、未知の属性を無視します。XSD で子要素を持つと定義された要素では、未知の子要素も無視します。
 - `xsi:nil="true"` は、nillable な要素（`Head/TargetDateTime`）だけ `null` にします。nillable な要素も XSD で必須であれば省略できず、要素が無い電文は例外になります。
 - 空の要素は、`xs:string` なら空文字列、`jmx_eb:nullablefloat`・`jmx_eb:nullableinteger` なら `null` です。それ以外の数値・日時の要素が空の場合は、例外になります。
-- `xs:string` は、空白や改行を除去・置換せずに返します。ただし、改行は `XmlReader` が XML の仕様に従って LF に正規化します。`xs:token` は前後の空白を除き、連続する空白を半角スペース 1 つにまとめます。
+- `xs:string` は、空白や改行を除去・置換せずに返します。ただし、改行は XML の仕様に従って LF に正規化します。`xs:token` は前後の空白を除去し、連続する空白を半角スペース 1 つにまとめます。
 - 数値・日時・期間・真偽値は、カルチャに依存しない `XmlConvert` で変換します。
 
 ## 例外
 
 | 状況 | 例外 |
 |---|---|
-| XML として壊れている | `System.Xml.XmlException` |
+| XML として不正 | `System.Xml.XmlException` |
 | ルート要素が `Report` でない | `JmaXmlException` |
 | `Control`・`Head`・`Body` が無い、または 2 回以上出現する | `JmaXmlException` |
 | `Body` の名前空間が不明 | `JmaXmlException` |
 | 必須の要素・属性が無い（`1..*` の要素が 0 件の場合を含む） | `JmaXmlException` |
 | `0..1`・`1..1` の要素が 2 回以上出現する | `JmaXmlException` |
 | 値だけを持つ要素の中に子要素がある | `JmaXmlException` |
-| 数値・日時・期間・真偽値に変換できない、日時にタイムゾーンのオフセットが無い | `JmaXmlException`（`InnerException` に `FormatException` または `OverflowException`） |
+| 数値・日時・期間・真偽値に変換できない、日時にタイムゾーンのオフセットが無い | `JmaXmlException`（`InnerException` に `FormatException`・`OverflowException`・`ArgumentOutOfRangeException` のいずれか） |
 
-`JmaXmlException` は問題の位置を `Path`・`LineNumber`・`LinePosition` で示します。行情報を取得できない `XmlReader` を渡した場合、`LineNumber` と `LinePosition` は `0` です。`Path` は `Report/Body/Intensity/Observation/Pref[2]/Area/Name` の形式です。属性は `.../Magnitude/@type` のように表します。
+`JmaXmlException` は問題の位置を `Path`・`LineNumber`・`LinePosition` で示します。行情報を取得できない `XmlReader` を渡した場合、`LineNumber` と `LinePosition` は `0` です。`Path` は `Report/Body/Intensity/Observation/Pref[2]/Area/Name` の形式です。属性は `.../Magnitude/@type` のように表記します。
 
 ```csharp
 try
@@ -178,13 +178,13 @@ catch (JmaXmlException e)
 
 ## 注意事項
 
-- **入力の扱い**：渡された `Stream`・`TextReader`・`XmlReader` は、読み込みの成否にかかわらず閉じません。破棄は呼び出し側で行ってください。`string`・`Stream`・`TextReader` を渡した場合は、ライブラリが DTD の処理を禁止した `XmlReader` を作ります。一方、`XmlReader` を受け取る `Parse`（`Report.Parse`・`Control.Parse` など）は、渡された `XmlReader` の設定をそのまま使います。
-  - 呼び出し側で作成した `XmlReader` で信頼できない入力を読み込む場合は、`DtdProcessing.Prohibit` を設定して DTD の処理を禁止してください。DTD を悪用した攻撃（外部エンティティの参照や、エンティティの展開による大量のメモリ消費）を防ぐためです。
+- **入力の扱い**：渡された `Stream`・`TextReader`・`XmlReader` は、読み込みの成否にかかわらず閉じません。呼び出し側で破棄してください。`string`・`Stream`・`TextReader` を渡した場合は、DTD の処理を禁止して読み込みます。一方、`XmlReader` を受け取る `Parse`（`Report.Parse`・`Control.Parse` など）は、渡された `XmlReader` の設定をそのまま使用します。
+  - 呼び出し側で作成した `XmlReader` で信頼できない入力を読み込む場合は、`DtdProcessing.Prohibit` を設定して DTD の処理を禁止してください。DTD を悪用した攻撃（外部エンティティの参照や、エンティティの展開による大量のメモリ消費）を防止するためです。
   - `IgnoreWhitespace = true` の `XmlReader` を渡すと、空白だけの文字列が空文字列になることがあります。空白だけの文字列も保持する場合は、`IgnoreWhitespace = false` にしてください。
   - `XmlReader` は対象の要素（`Report`・`Control` など）の開始タグか、そこまでの間に他の要素が無い手前の位置で渡してください。
   - 読み込みに成功すると、`XmlReader` は対象の要素の終了タグの次のノードに位置し、それ以降は読みません。後続のノードが無ければ、入力の末尾に到達した状態になります。
 - **`ImmutableArray<T>` への `default` の代入**：ライブラリが返す `ImmutableArray<T>` は常に初期化済み（`IsDefault` が `false`）です。`with` 式などで `default` を代入すると、`foreach` での列挙や `Length` の参照で例外になります。
-- **スレッド安全性**：`Report.Parse` は状態を持たないため、別々の入力に対して複数のスレッドから同時に呼び出せます。返されるインスタンスはイミュータブルなため、複数のスレッドで共有できます。ただし、1 つの `Stream`・`TextReader`・`XmlReader` を複数の呼び出しで共有しないでください。
+- **スレッド安全性**：`Report.Parse` は、別々の入力に対して複数のスレッドから同時に呼び出せます。返されるインスタンスはイミュータブルなため、複数のスレッドで共有できます。ただし、`Stream`・`TextReader`・`XmlReader` は複数のスレッドで共有しないでください。
 
 ## 性能
 
@@ -192,12 +192,14 @@ catch (JmaXmlException e)
 
 | 電文 | サイズ | 平均時間（Apple M4） | 平均時間（Intel Core i5-12600K） | 割り当て量 |
 |---|---:|---:|---:|---:|
-| 緊急地震速報（地震動予報）`77_01_27_240613_VXSE45.xml` | 22 KB | 0.051 ms | 0.058 ms | 65 KB |
-| 震源・震度に関する情報 `32-39_11_05_240613_VXSE53.xml` | 388 KB | 0.95 ms | 1.1 ms | 744 KB |
-| 大雨危険度通知 `73_03_01_220210_VPRN50.xml` | 3.8 MB | 8.3 ms | 11 ms | 7.9 MB |
-| 気象警報・注意報（集約通報）`15_18_01_250630_VPWS50.xml` | 4.4 MB | 13 ms | 16 ms | 9.9 MB |
+| 緊急地震速報（地震動予報）`77_01_27_240613_VXSE45.xml` | 22 KB | 0.036 ms | 0.041 ms | 35 KB |
+| 震源・震度に関する情報 `32-39_11_05_240613_VXSE53.xml` | 388 KB | 0.67 ms | 0.77 ms | 621 KB |
+| 大雨危険度通知 `73_03_01_220210_VPRN50.xml` | 3.8 MB | 6.2 ms | 7.7 ms | 4.7 MB |
+| 気象警報・注意報（集約通報）`15_18_01_250630_VPWS50.xml` | 4.4 MB | 8.3 ms | 11 ms | 6.4 MB |
 
-大きな電文では、読み込みの途中で GC（ガベージコレクション）が何度も実行されます。GC は実行のたびに作成中の結果（多数の小さなオブジェクト）を調べて古い世代へ移すので、その分の時間がかかります。そのため、アプリケーションの GC の設定によって読み込みの時間が変わることがあります。
+`Stream`・`TextReader`・`XmlReader` を渡した場合は `XmlReader` で読み込むため、時間と割り当て量は表の値より大きくなります。コメントや文字参照などを含む電文を `string` で渡した場合も同様です。
+
+大きな電文では、読み込みの途中で GC（ガベージコレクション）が実行されることがあります。GC は作成中の結果（多数の小さなオブジェクト）を走査して古い世代へ移動するため、その分の時間がかかります。読み込みの時間は、アプリケーションの GC の設定によって変動することがあります。
 
 計測環境：.NET 10.0.12、BenchmarkDotNet 0.15.8、ワークステーション GC（バックグラウンド GC 有効）。OS は Apple M4 が macOS 27.3.1（Arm64）、Intel Core i5-12600K が Windows 11 10.0.29728（x64）です。
 
@@ -241,11 +243,11 @@ bash tools/update-public-api.sh
 公開 API を削除または変更すると、変更前の API について RS0017 でビルドが失敗します。対処は、変更前の API が公開済みかどうかで異なります。
 
 - `PublicAPI.Unshipped.txt` にある未公開の API：その行を削除します。
-- `PublicAPI.Shipped.txt` にある公開済みの API：互換性のない変更なので、メジャーバージョンを上げます。`PublicAPI.Shipped.txt` は変更せず、先頭に `*REMOVED*` を付けた行を `PublicAPI.Unshipped.txt` に追加します。
+- `PublicAPI.Shipped.txt` にある公開済みの API：互換性のない変更のため、メジャーバージョンを上げます。`PublicAPI.Shipped.txt` は変更せず、先頭に `*REMOVED*` を付けた行を `PublicAPI.Unshipped.txt` に追加します。
 
-API を変更した場合は、変更後の API について RS0016 も出るので、上のスクリプトで一覧に追加します。
+API を変更した場合は、変更後の API について RS0016 も発生するため、上のスクリプトで一覧に追加します。
 
-気象庁が辞書や XSD を改版したときは、`schema/` のファイルを差し替えて再生成し、スクリプトで公開 API の一覧を更新してから、生成したコードと一覧の差分を確認してください。
+気象庁が辞書や XSD を改版したときは、`schema/` のファイルを置換して再生成します。次にスクリプトで公開 API の一覧を更新し、生成したコードと一覧の差分を確認してください。
 
 ## 出典とライセンス
 

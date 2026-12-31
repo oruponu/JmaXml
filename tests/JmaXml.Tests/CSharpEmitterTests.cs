@@ -70,7 +70,7 @@ public class CSharpEmitterTests
         ]);
         var files = CSharpEmitter.Emit(SchemaOf("jmx_seis", type), EmptyDictionary);
         var seis = files["Seismology.g.cs"];
-        Assert.Contains("internal static Occurrences Read(JmaXmlReader r)", seis, StringComparison.Ordinal);
+        Assert.Contains("internal static Occurrences Read<TInput>(JmaXmlReader<TInput> r) where TInput : struct, IInput", seis, StringComparison.Ordinal);
         Assert.Contains("public required string Name { get; init; }", seis, StringComparison.Ordinal);
         Assert.Contains("case \"Name\" when r.InNamespace(XmlNamespaces.Seismology): r.Once(ref nameSeen, \"Name\"); name = r.ReadString(); break;", seis, StringComparison.Ordinal);
         Assert.Contains("Name = name ?? throw r.Missing(in scope, \"Name\"),", seis, StringComparison.Ordinal);
@@ -180,7 +180,7 @@ public class CSharpEmitterTests
         Assert.Contains("/// <summary>\n/// XML 名前空間 <c>" + seisUri + "</c> に属する型を格納します。\n/// </summary>\npublic static partial class Seismology\n{", seis, StringComparison.Ordinal);
         Assert.Contains("public sealed record Body : ReportBody\n", seis, StringComparison.Ordinal);
         Assert.Contains("public static Body Parse(XmlReader reader)", seis, StringComparison.Ordinal);
-        Assert.Contains("r.MoveToElement(\"Body\", XmlNamespaces.Seismology);", seis, StringComparison.Ordinal);
+        Assert.Contains("JmaXmlReader<XmlOnly>.Open(reader, \"Body\", XmlNamespaces.Seismology)", seis, StringComparison.Ordinal);
     }
 
     [Fact]

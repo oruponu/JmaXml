@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using System.Xml;
 
 namespace JmaXml;
@@ -46,7 +47,24 @@ public sealed record Report
     public static Report Parse(string xml)
     {
         ArgumentNullException.ThrowIfNull(xml);
-        using var reader = XmlReader.Create(new StringReader(xml), Settings);
+        if (ReportCursor.CanRead(xml))
+        {
+            using var cursor = new ReportCursor(xml);
+            try
+            {
+                if (cursor.Start())
+                {
+                    var report = Read(new JmaXmlReader<TextOrXml>(cursor));
+                    cursor.Finish();
+                    return report;
+                }
+            }
+            catch (ReportCursor.UseXmlReaderException)
+            {
+                // XmlReader cannot take over at this point, such as in the root start tag, so read the telegram again from the start.
+            }
+        }
+        using var reader = CreateReader(xml);
         return ParseDocument(reader);
     }
 
@@ -100,10 +118,14 @@ public sealed record Report
     public static Report Parse(XmlReader reader)
     {
         ArgumentNullException.ThrowIfNull(reader);
-        var r = new JmaXmlReader(reader);
-        r.MoveToElement("Report", XmlNamespaces.Jmx);
-        return Read(r);
+        // The JIT compiles separate code for each kind of input, which is faster.
+        // Native AOT uses one kind for all inputs, because compiling both adds about 0.4 MB to the executable.
+        return RuntimeFeature.IsDynamicCodeSupported
+            ? Read(JmaXmlReader<XmlOnly>.Open(reader, "Report", XmlNamespaces.Jmx))
+            : Read(JmaXmlReader<TextOrXml>.Open(reader, "Report", XmlNamespaces.Jmx));
     }
+
+    internal static XmlReader CreateReader(string xml) => XmlReader.Create(new StringReader(xml), Settings);
 
     private static Report ParseDocument(XmlReader reader)
     {
@@ -114,7 +136,7 @@ public sealed record Report
         return report;
     }
 
-    private static Report Read(JmaXmlReader r)
+    private static Report Read<TInput>(JmaXmlReader<TInput> r) where TInput : struct, IInput
     {
         Control? control = null;
         var controlSeen = false;

@@ -21,7 +21,7 @@ public static class CSharpEmitter
         foreach (var ns in schema.Namespaces)
         {
             var w = new Writer();
-            Header(w, "using System.Collections.Immutable;", "using System.Xml;");
+            Header(w, "using System.Collections.Immutable;", "using System.Runtime.CompilerServices;", "using System.Xml;");
             var types = ns.Types.Where(t => t.XsdName != "type.report").ToList();
             if (ns.ClassName is null)
             {
@@ -229,16 +229,18 @@ public static class CSharpEmitter
         w.Line("{");
         w.Indent();
         w.Line("ArgumentNullException.ThrowIfNull(reader);");
-        w.Line("var r = new JmaXmlReader(reader);");
-        w.Line($"r.MoveToElement(\"{element}\", {NamespaceExpression(prefix)});");
-        w.Line("return Read(r);");
+        w.Line("return RuntimeFeature.IsDynamicCodeSupported");
+        w.Indent();
+        w.Line($"? Read(JmaXmlReader<XmlOnly>.Open(reader, \"{element}\", {NamespaceExpression(prefix)}))");
+        w.Line($": Read(JmaXmlReader<TextOrXml>.Open(reader, \"{element}\", {NamespaceExpression(prefix)}));");
+        w.Outdent();
         w.Outdent();
         w.Line("}");
     }
 
     private static void EmitRead(Writer w, NamespaceModel ns, TypeModel type, string name, ImmutableArray<ImmutableArray<ElementModel>> groups)
     {
-        w.Line($"internal static {name} Read(JmaXmlReader r)");
+        w.Line($"internal static {name} Read<TInput>(JmaXmlReader<TInput> r) where TInput : struct, IInput");
         w.Line("{");
         w.Indent();
         var inits = new List<string>();

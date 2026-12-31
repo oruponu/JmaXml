@@ -6,7 +6,7 @@ public class ArrayBuilderTests
     public void Empty_builder_returns_an_empty_array()
     {
         using var reader = Xml.Reader("<a/>");
-        var r = new JmaXmlReader(reader);
+        var r = new JmaXmlReader<XmlOnly>(reader);
         var builder = new ArrayBuilder<string>();
         Assert.True(builder.IsEmpty);
         var result = builder.ToImmutable(r);
@@ -18,7 +18,7 @@ public class ArrayBuilderTests
     public void Items_keep_their_order_beyond_the_initial_buffer()
     {
         using var reader = Xml.Reader("<a/>");
-        var r = new JmaXmlReader(reader);
+        var r = new JmaXmlReader<XmlOnly>(reader);
         var builder = new ArrayBuilder<string>();
         for (var i = 0; i < 100; i++) builder.Add(r, $"v{i}");
         Assert.False(builder.IsEmpty);
@@ -29,7 +29,7 @@ public class ArrayBuilderTests
     public void Builders_in_use_at_the_same_time_keep_their_own_items()
     {
         using var reader = Xml.Reader("<a/>");
-        var r = new JmaXmlReader(reader);
+        var r = new JmaXmlReader<XmlOnly>(reader);
         var outer = new ArrayBuilder<string>();
         outer.Add(r, "o1");
         var first = new ArrayBuilder<string>();
@@ -49,7 +49,7 @@ public class ArrayBuilderTests
     public void Returned_buffers_hold_no_items()
     {
         using var reader = Xml.Reader("<a/>");
-        var r = new JmaXmlReader(reader);
+        var r = new JmaXmlReader<XmlOnly>(reader);
         var builder = new ArrayBuilder<string>();
         for (var i = 0; i < 20; i++) builder.Add(r, $"v{i}");
         builder.ToImmutable(r);

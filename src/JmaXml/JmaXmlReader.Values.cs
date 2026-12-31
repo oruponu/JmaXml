@@ -1,10 +1,11 @@
 using System.Collections.Immutable;
+using System.Diagnostics.CodeAnalysis;
 using System.Xml;
 using System.Xml.Schema;
 
 namespace JmaXml;
 
-internal sealed partial class JmaXmlReader
+internal sealed partial class JmaXmlReader<TInput>
 {
     private static readonly char[] XmlWhitespace = [' ', '\t', '\r', '\n'];
 
@@ -32,7 +33,7 @@ internal sealed partial class JmaXmlReader
     {
         if (IsNil())
         {
-            _reader.Skip();
+            if (Cursor is null || !TryReadCursorContent(out _)) _reader!.Skip();
             return null;
         }
         return ReadDateTimeOffset();
@@ -40,11 +41,11 @@ internal sealed partial class JmaXmlReader
 
     public TimeSpan ReadDuration() => ConvertContent(XmlConvert.ToTimeSpan);
 
-    public string? AttributeString(string name) => _reader.GetAttribute(name);
+    public string? AttributeString(string name) => Cursor is { } cursor ? cursor.AttributeValue(name) : _reader!.GetAttribute(name);
 
-    public string RequiredAttributeString(string name) => _reader.GetAttribute(name) ?? throw MissingAttribute(name);
+    public string RequiredAttributeString(string name) => AttributeString(name) ?? throw MissingAttribute(name);
 
-    public string? AttributeToken(string name) => _reader.GetAttribute(name) is { } s ? Collapse(s) : null;
+    public string? AttributeToken(string name) => AttributeString(name) is { } s ? Collapse(s) : null;
 
     public string RequiredAttributeToken(string name) => Collapse(RequiredAttributeString(name));
 
@@ -66,36 +67,62 @@ internal sealed partial class JmaXmlReader
 
     public bool RequiredAttributeBool(string name) => ConvertRequiredAttribute(name, XmlConvert.ToBoolean);
 
-    private string ReadContent()
+    private string ReadContent() => ReadContent(out _);
+
+    private string ReadContent(out (int Line, int Position) start)
     {
-        var (line, position) = Position();
+        if (Cursor is not null && TryReadCursorContent(out var text))
+        {
+            start = default;
+            return text;
+        }
+        start = Position();
+        return ReadXmlContent(start);
+    }
+
+    private bool TryReadCursorContent([NotNullWhen(true)] out string? text)
+    {
+        var cursor = _cursor!;
         try
         {
-            return _reader.ReadElementContentAsString();
+            text = cursor.ReadContent();
+            return true;
         }
-        catch (XmlException e) when (_reader.ReadState != ReadState.Error)
+        catch (ReportCursor.UseXmlReaderException)
         {
-            throw new JmaXmlException("Element content could not be read as text", Path, line, position, e);
+            Resume(cursor, next: false);
+            text = null;
+            return false;
+        }
+    }
+
+    private string ReadXmlContent((int Line, int Position) start)
+    {
+        try
+        {
+            return _reader!.ReadElementContentAsString();
+        }
+        catch (XmlException e) when (_reader!.ReadState != ReadState.Error)
+        {
+            throw new JmaXmlException("Element content could not be read as text", Path, start.Line, start.Position, e);
         }
     }
 
     private T ConvertContent<T>(Func<string, T> convert)
     {
-        var (line, position) = Position();
-        var text = ReadContent();
-        return ConvertValue(text, convert, null, line, position);
+        var text = ReadContent(out var start);
+        return ConvertValue(text, convert, null, start.Line, start.Position);
     }
 
     private T? ConvertNullableContent<T>(Func<string, T> convert) where T : struct
     {
-        var (line, position) = Position();
-        var text = ReadContent();
-        return text.Length == 0 ? null : ConvertValue(text, convert, null, line, position);
+        var text = ReadContent(out var start);
+        return text.Length == 0 ? null : ConvertValue(text, convert, null, start.Line, start.Position);
     }
 
     private T? ConvertAttribute<T>(string name, Func<string, T> convert) where T : struct
     {
-        var text = _reader.GetAttribute(name);
+        var text = AttributeString(name);
         if (text is null) return null;
         var (line, position) = Position();
         return ConvertValue(text, convert, name, line, position);
@@ -103,7 +130,7 @@ internal sealed partial class JmaXmlReader
 
     private T ConvertRequiredAttribute<T>(string name, Func<string, T> convert)
     {
-        var text = _reader.GetAttribute(name) ?? throw MissingAttribute(name);
+        var text = AttributeString(name) ?? throw MissingAttribute(name);
         var (line, position) = Position();
         return ConvertValue(text, convert, name, line, position);
     }
@@ -116,13 +143,18 @@ internal sealed partial class JmaXmlReader
         }
         catch (Exception e) when (e is FormatException or OverflowException or ArgumentException)
         {
-            throw new JmaXmlException($"Value '{text}' could not be converted", attribute is null ? Path : Path + "/@" + attribute, line, position, e);
+            var message = $"Value '{text}' could not be converted";
+            var suffix = attribute is null ? "" : "/@" + attribute;
+            if (Cursor is not null) throw CursorError(message, suffix, consumed: attribute is null, inner: e);
+            throw new JmaXmlException(message, Path + suffix, line, position, e);
         }
     }
 
     private bool IsNil()
     {
-        var text = _reader.GetAttribute("nil", XmlSchema.InstanceNamespace);
+        // ReportCursor leaves values other than "true" to XmlReader.
+        if (Cursor is { } cursor) return cursor.AttributeValue("xsi:nil") is not null;
+        var text = _reader!.GetAttribute("nil", XmlSchema.InstanceNamespace);
         if (text is null) return false;
         var (line, position) = Position();
         return ConvertValue(text, XmlConvert.ToBoolean, "nil", line, position);
