@@ -11,43 +11,43 @@ internal struct ArrayBuilder<T> where T : class
 
     public readonly bool IsEmpty => _count == 0;
 
-    public void Add(JmaXmlReader r, T item)
+    public void Add(BufferPool pool, T item)
     {
-        if (_items is null || _count == _items.Length) Grow(r);
+        if (_items is null || _count == _items.Length) Grow(pool);
         Unsafe.Add(ref MemoryMarshal.GetArrayDataReference(_items!), _count++) = item;
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public ImmutableArray<T> ToImmutable(JmaXmlReader r) => _items is null ? [] : Build(r);
+    public ImmutableArray<T> ToImmutable(BufferPool pool) => _items is null ? [] : Build(pool);
 
-    private void Grow(JmaXmlReader r)
+    private void Grow(BufferPool pool)
     {
         if (_items is null)
         {
-            _items = r.RentBuffer(0);
+            _items = pool.RentBuffer(0);
             return;
         }
-        var grown = r.RentBuffer(_count * 2);
+        var grown = pool.RentBuffer(_count * 2);
         Array.Copy(_items, grown, _count);
-        Release(r);
+        Release(pool);
         _items = grown;
     }
 
-    private ImmutableArray<T> Build(JmaXmlReader r)
+    private ImmutableArray<T> Build(BufferPool pool)
     {
         var result = new T[_count];
         var source = new ReadOnlySpan<object?>(_items, 0, _count);
         var destination = MemoryMarshal.CreateSpan(ref Unsafe.As<T, object?>(ref MemoryMarshal.GetArrayDataReference(result)), result.Length);
         source.CopyTo(destination);
-        Release(r);
+        Release(pool);
         _items = null;
         _count = 0;
         return ImmutableCollectionsMarshal.AsImmutableArray(result);
     }
 
-    private readonly void Release(JmaXmlReader r)
+    private readonly void Release(BufferPool pool)
     {
         Array.Clear(_items!, 0, _count);
-        r.ReturnBuffer(_items!);
+        pool.ReturnBuffer(_items!);
     }
 }

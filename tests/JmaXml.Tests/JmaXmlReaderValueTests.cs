@@ -4,11 +4,11 @@ namespace JmaXml.Tests;
 
 public class JmaXmlReaderValueTests
 {
-    private static JmaXmlReader AtFirstChild(XmlReader reader) => AtFirstChild(reader, out _);
+    private static JmaXmlReader<XmlOnly> AtFirstChild(XmlReader reader) => AtFirstChild(reader, out _);
 
-    private static JmaXmlReader AtFirstChild(XmlReader reader, out JmaXmlReader.Scope scope)
+    private static JmaXmlReader<XmlOnly> AtFirstChild(XmlReader reader, out Scope scope)
     {
-        var r = new JmaXmlReader(reader);
+        var r = new JmaXmlReader<XmlOnly>(reader);
         r.MoveToElement("a", "urn:x");
         scope = r.Enter();
         Assert.True(r.NextChild(ref scope));

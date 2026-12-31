@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using System.Xml;
 
 namespace JmaXml;
@@ -100,9 +101,11 @@ public sealed record Report
     public static Report Parse(XmlReader reader)
     {
         ArgumentNullException.ThrowIfNull(reader);
-        var r = new JmaXmlReader(reader);
-        r.MoveToElement("Report", XmlNamespaces.Jmx);
-        return Read(r);
+        // The JIT compiles separate code for each kind of input, which is faster.
+        // Native AOT uses one kind for all inputs, because compiling both adds about 0.4 MB to the executable.
+        return RuntimeFeature.IsDynamicCodeSupported
+            ? Read(JmaXmlReader<XmlOnly>.Open(reader, "Report", XmlNamespaces.Jmx))
+            : Read(JmaXmlReader<TextOrXml>.Open(reader, "Report", XmlNamespaces.Jmx));
     }
 
     private static Report ParseDocument(XmlReader reader)
@@ -114,7 +117,7 @@ public sealed record Report
         return report;
     }
 
-    private static Report Read(JmaXmlReader r)
+    private static Report Read<TInput>(JmaXmlReader<TInput> r) where TInput : struct, IInput
     {
         Control? control = null;
         var controlSeen = false;

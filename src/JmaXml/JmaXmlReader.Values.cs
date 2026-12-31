@@ -4,7 +4,7 @@ using System.Xml.Schema;
 
 namespace JmaXml;
 
-internal sealed partial class JmaXmlReader
+internal sealed partial class JmaXmlReader<TInput>
 {
     private static readonly char[] XmlWhitespace = [' ', '\t', '\r', '\n'];
 

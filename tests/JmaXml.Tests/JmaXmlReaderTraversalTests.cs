@@ -10,7 +10,7 @@ public class JmaXmlReaderTraversalTests
     public void Path_numbers_repeated_siblings_from_the_second()
     {
         using var reader = Xml.Reader("<a xmlns=\"urn:x\"><p><q/><q/></p><p><q/></p></a>");
-        var r = new JmaXmlReader(reader);
+        var r = new JmaXmlReader<XmlOnly>(reader);
         r.MoveToElement("a", "urn:x");
         var paths = new List<string>();
         var scope = r.Enter();
@@ -32,7 +32,7 @@ public class JmaXmlReaderTraversalTests
     public void Path_numbers_siblings_within_each_parent()
     {
         using var reader = Xml.Reader("<a xmlns=\"urn:x\"><q/><p><q/><r/><q/></p><r/><p/><p><q/></p></a>");
-        var r = new JmaXmlReader(reader);
+        var r = new JmaXmlReader<XmlOnly>(reader);
         r.MoveToElement("a", "urn:x");
         var paths = new List<string>();
         var scope = r.Enter();
@@ -57,7 +57,7 @@ public class JmaXmlReaderTraversalTests
         var names = Enumerable.Range(0, 20).Select(i => $"n{i}").ToList();
         var xml = "<a xmlns=\"urn:x\">" + string.Concat(names.Select(n => $"<{n}/>")) + "<n0/><n19/><n3><q/><q/></n3></a>";
         using var reader = Xml.Reader(xml);
-        var r = new JmaXmlReader(reader);
+        var r = new JmaXmlReader<XmlOnly>(reader);
         r.MoveToElement("a", "urn:x");
         var paths = new List<string>();
         var scope = r.Enter();
@@ -82,7 +82,7 @@ public class JmaXmlReaderTraversalTests
         var names = Enumerable.Range(0, 40).Select(i => $"e{i}").ToList();
         var xml = "<a xmlns=\"urn:x\">" + string.Concat(names.Select(n => $"<{n}>")) + "<x/><x/>" + string.Concat(names.AsEnumerable().Reverse().Select(n => $"</{n}>")) + "</a>";
         using var reader = Xml.Reader(xml);
-        var r = new JmaXmlReader(reader);
+        var r = new JmaXmlReader<XmlOnly>(reader);
         r.MoveToElement("a", "urn:x");
         var paths = new List<string>();
         CollectLeafPaths(r, paths);
@@ -97,7 +97,7 @@ public class JmaXmlReaderTraversalTests
         for (var i = 0; i < 80_000; i++) xml.Append($"<e{i}/>");
         xml.Append("</a>");
         using var reader = Xml.Reader(xml.ToString());
-        var r = new JmaXmlReader(reader);
+        var r = new JmaXmlReader<XmlOnly>(reader);
         r.MoveToElement("a", "urn:x");
         var count = 0;
         var stopwatch = Stopwatch.StartNew();
@@ -117,7 +117,7 @@ public class JmaXmlReaderTraversalTests
     public void Constructor_registers_the_known_namespaces_in_the_name_table()
     {
         using var reader = Xml.Reader("<a xmlns=\"urn:x\"/>");
-        _ = new JmaXmlReader(reader);
+        _ = new JmaXmlReader<XmlOnly>(reader);
         Assert.Same(XmlNamespaces.Meteorology, reader.NameTable.Get(XmlNamespaces.Meteorology));
     }
 
@@ -125,7 +125,7 @@ public class JmaXmlReaderTraversalTests
     public void Reader_without_a_name_table_is_accepted()
     {
         using var reader = new NoNameTableReader("<a xmlns=\"urn:x\"/>");
-        var r = new JmaXmlReader(reader);
+        var r = new JmaXmlReader<XmlOnly>(reader);
         r.MoveToElement("a", "urn:x");
         Assert.Equal("a", r.Path);
     }
@@ -135,7 +135,7 @@ public class JmaXmlReaderTraversalTests
     {
         using var reader = Xml.Reader("<a xmlns=\"urn:x\"/>");
         reader.MoveToContent();
-        var r = new JmaXmlReader(reader);
+        var r = new JmaXmlReader<XmlOnly>(reader);
         r.MoveToElement("a", "urn:x");
         Assert.Equal("a", r.Path);
     }
@@ -144,7 +144,7 @@ public class JmaXmlReaderTraversalTests
     public void MoveToElement_rejects_a_different_root()
     {
         using var reader = Xml.Reader("<b xmlns=\"urn:x\"/>");
-        var r = new JmaXmlReader(reader);
+        var r = new JmaXmlReader<XmlOnly>(reader);
         var ex = Assert.Throws<JmaXmlException>(() => r.MoveToElement("a", "urn:x"));
         Assert.Contains("'b'", ex.Message, StringComparison.Ordinal);
     }
@@ -153,7 +153,7 @@ public class JmaXmlReaderTraversalTests
     public void NextChild_visits_child_elements_only_and_consumes_the_end_tag()
     {
         using var reader = Xml.Reader("<?xml version=\"1.0\"?>\n<a xmlns=\"urn:x\">\n  <b/> text <c>1</c>\n</a>");
-        var r = new JmaXmlReader(reader);
+        var r = new JmaXmlReader<XmlOnly>(reader);
         r.MoveToElement("a", "urn:x");
         var names = new List<string>();
         var scope = r.Enter();
@@ -171,7 +171,7 @@ public class JmaXmlReaderTraversalTests
     public void Empty_element_has_no_children()
     {
         using var reader = Xml.Reader("<a xmlns=\"urn:x\"><b/><c/></a>");
-        var r = new JmaXmlReader(reader);
+        var r = new JmaXmlReader<XmlOnly>(reader);
         r.MoveToElement("a", "urn:x");
         var names = new List<string>();
         var scope = r.Enter();
@@ -190,7 +190,7 @@ public class JmaXmlReaderTraversalTests
     public void Once_throws_on_the_second_occurrence_with_the_indexed_path()
     {
         using var reader = Xml.Reader("<a xmlns=\"urn:x\"><p/><p/></a>");
-        var r = new JmaXmlReader(reader);
+        var r = new JmaXmlReader<XmlOnly>(reader);
         r.MoveToElement("a", "urn:x");
         var seen = false;
         var scope = r.Enter();
@@ -209,7 +209,7 @@ public class JmaXmlReaderTraversalTests
     public void Missing_uses_the_scope_element_path_plus_the_name()
     {
         using var reader = Xml.Reader("<a xmlns=\"urn:x\"><p/><p/></a>");
-        var r = new JmaXmlReader(reader);
+        var r = new JmaXmlReader<XmlOnly>(reader);
         r.MoveToElement("a", "urn:x");
         var scope = r.Enter();
         while (r.NextChild(ref scope)) r.Skip();
@@ -223,7 +223,7 @@ public class JmaXmlReaderTraversalTests
     public void Missing_reports_the_start_tag_of_the_scope_element_not_the_reader_position()
     {
         using var reader = Xml.Reader("<a xmlns=\"urn:x\">\n  <p>\n  </p>\n  <q/>\n</a>");
-        var r = new JmaXmlReader(reader);
+        var r = new JmaXmlReader<XmlOnly>(reader);
         r.MoveToElement("a", "urn:x");
         var scope = r.Enter();
         Assert.True(r.NextChild(ref scope));
@@ -238,7 +238,7 @@ public class JmaXmlReaderTraversalTests
         r.Exit(in scope);
     }
 
-    private static void CollectLeafPaths(JmaXmlReader r, List<string> paths)
+    private static void CollectLeafPaths(JmaXmlReader<XmlOnly> r, List<string> paths)
     {
         var scope = r.Enter();
         while (r.NextChild(ref scope))

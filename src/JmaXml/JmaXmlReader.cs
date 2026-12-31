@@ -2,10 +2,15 @@ using System.Xml;
 
 namespace JmaXml;
 
-internal sealed partial class JmaXmlReader
+internal interface IInput;
+
+internal readonly struct XmlOnly : IInput;
+
+internal readonly struct TextOrXml : IInput;
+
+internal sealed partial class JmaXmlReader<TInput> : BufferPool where TInput : struct, IInput
 {
     private const int LinearSiblingLimit = 16;
-    private const int MinBufferLength = 8;
 
     private readonly XmlReader _reader;
     private readonly IXmlLineInfo? _lineInfo;
@@ -13,7 +18,6 @@ internal sealed partial class JmaXmlReader
     private int _pathCount;
     private Sibling[] _siblings = new Sibling[32];
     private int _siblingCount;
-    private readonly List<object?[]> _buffers = [];
 
     public JmaXmlReader(XmlReader reader)
     {
@@ -26,6 +30,13 @@ internal sealed partial class JmaXmlReader
         names.Add(XmlNamespaces.Meteorology);
         names.Add(XmlNamespaces.Seismology);
         names.Add(XmlNamespaces.Volcanology);
+    }
+
+    public static JmaXmlReader<TInput> Open(XmlReader reader, string name, string ns)
+    {
+        var r = new JmaXmlReader<TInput>(reader);
+        r.MoveToElement(name, ns);
+        return r;
     }
 
     public string LocalName => _reader.LocalName;
@@ -86,22 +97,6 @@ internal sealed partial class JmaXmlReader
     }
 
     public void Skip() => _reader.Skip();
-
-    public object?[] RentBuffer(int minLength)
-    {
-        for (var i = _buffers.Count - 1; i >= 0; i--)
-        {
-            var buffer = _buffers[i];
-            if (buffer.Length >= minLength)
-            {
-                _buffers.RemoveAt(i);
-                return buffer;
-            }
-        }
-        return new object?[Math.Max(MinBufferLength, minLength)];
-    }
-
-    public void ReturnBuffer(object?[] buffer) => _buffers.Add(buffer);
 
     public void Once(ref bool seen, string name)
     {
@@ -188,15 +183,4 @@ internal sealed partial class JmaXmlReader
     }
 
     private readonly record struct Segment(string Name, int Ordinal, int Depth);
-
-    public struct Scope(int depth, bool empty, int line, int position, int siblingStart)
-    {
-        public int Depth { get; } = depth;
-        public bool Empty { get; } = empty;
-        public int Line { get; } = line;
-        public int Position { get; } = position;
-        public bool Entered { get; set; }
-        public int SiblingStart { get; } = siblingStart;
-        public Dictionary<string, int>? Siblings { get; set; }
-    }
 }
