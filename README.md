@@ -6,7 +6,7 @@
 [![NuGet](https://img.shields.io/nuget/v/JmaXml.svg)](https://www.nuget.org/packages/JmaXml)
 [![CI](https://github.com/oruponu/JmaXml/actions/workflows/ci.yml/badge.svg)](https://github.com/oruponu/JmaXml/actions/workflows/ci.yml)
 
-A .NET library that parses JMA (Japan Meteorological Agency) disaster information XML messages into strongly typed, immutable models generated from the official XML schemas and data dictionary. It covers every body type (meteorology, seismology and volcanology), uses a forward-only `XmlReader` without building a DOM, and is Native AOT- and trim-compatible. This is not an official JMA product. The documentation below is in Japanese.
+A .NET library that parses JMA (Japan Meteorological Agency) disaster information XML messages into strongly typed, immutable models generated from the official XML schemas and data dictionary. It covers every body type (meteorology, seismology and volcanology), reads messages without building a DOM, and is Native AOT- and trim-compatible. This is not an official JMA product. The documentation below is in Japanese.
 
 ## 概要
 
@@ -15,7 +15,7 @@ JmaXml は気象庁が公開している[気象庁防災情報XMLフォーマッ
 - **気象・地震・火山の電文に対応**：気象・地震・火山の 3 種類の内容部（`Body`）と、共通の管理部（`Control`）・ヘッダ部（`Head`）を型で表します。同梱した公式サンプル電文がすべて読み込めることを、テストで確認しています。
 - **イミュータブルな型**：`sealed record` と `init` 専用プロパティで構成され、コレクションには `ImmutableArray<T>` を採用しています。XSD の出現回数と nillable の指定をプロパティの型に反映しているため、必須の要素は nillable なものを除いて非 null として扱えます。
 - **辞書由来のドキュメントコメント**：各型・プロパティに辞書の名称と説明が付いており、IDE で要素の意味を確認できます。
-- **DOM を構築しない**：`XmlReader` で電文を先頭から 1 回だけ走査し、生成した型に直接読み込みます。
+- **DOM を構築しない**：電文を先頭から読み進め、生成した型に直接読み込みます。`string` は文字列を直接読み（コメントや文字参照などを含む電文を除く）、`Stream`・`TextReader`・`XmlReader` は `XmlReader` で読みます。
 - **Native AOT とトリミングに対応**：実行時にリフレクションを使用せず、生成したコードで値を読み込みます。
 - **診断しやすい例外**：必須の要素・属性が無い電文や値を変換できない電文を読み込むと、問題の位置を示すパス・行番号・行内の位置を持つ `JmaXmlException` をスローします。
 
@@ -147,7 +147,7 @@ XSD による検証は行わず、次の「例外」の表にある項目だけ�
 - 将来的に要素や属性が追加されても読み込みが失敗しないように、未知の属性を無視します。XSD で子要素を持つと定義された要素では、未知の子要素も無視します。
 - `xsi:nil="true"` は、nillable な要素（`Head/TargetDateTime`）だけ `null` にします。nillable な要素も XSD で必須であれば省略できず、要素が無い電文は例外になります。
 - 空の要素は、`xs:string` なら空文字列、`jmx_eb:nullablefloat`・`jmx_eb:nullableinteger` なら `null` です。それ以外の数値・日時の要素が空の場合は、例外になります。
-- `xs:string` は、空白や改行を除去・置換せずに返します。ただし、改行は `XmlReader` が XML の仕様に従って LF に正規化します。`xs:token` は前後の空白を除き、連続する空白を半角スペース 1 つにまとめます。
+- `xs:string` は、空白や改行を除去・置換せずに返します。ただし、改行は XML の仕様に従って LF に正規化します。`xs:token` は前後の空白を除き、連続する空白を半角スペース 1 つにまとめます。
 - 数値・日時・期間・真偽値は、カルチャに依存しない `XmlConvert` で変換します。
 
 ## 例外
@@ -178,13 +178,13 @@ catch (JmaXmlException e)
 
 ## 注意事項
 
-- **入力の扱い**：渡された `Stream`・`TextReader`・`XmlReader` は、読み込みの成否にかかわらず閉じません。破棄は呼び出し側で行ってください。`string`・`Stream`・`TextReader` を渡した場合は、ライブラリが DTD の処理を禁止した `XmlReader` を作ります。一方、`XmlReader` を受け取る `Parse`（`Report.Parse`・`Control.Parse` など）は、渡された `XmlReader` の設定をそのまま使います。
+- **入力の扱い**：渡された `Stream`・`TextReader`・`XmlReader` は、読み込みの成否にかかわらず閉じません。破棄は呼び出し側で行ってください。`string`・`Stream`・`TextReader` を渡した場合は、DTD の処理を禁止して読み込みます。一方、`XmlReader` を受け取る `Parse`（`Report.Parse`・`Control.Parse` など）は、渡された `XmlReader` の設定をそのまま使います。
   - 呼び出し側で作成した `XmlReader` で信頼できない入力を読み込む場合は、`DtdProcessing.Prohibit` を設定して DTD の処理を禁止してください。DTD を悪用した攻撃（外部エンティティの参照や、エンティティの展開による大量のメモリ消費）を防ぐためです。
   - `IgnoreWhitespace = true` の `XmlReader` を渡すと、空白だけの文字列が空文字列になることがあります。空白だけの文字列も保持する場合は、`IgnoreWhitespace = false` にしてください。
   - `XmlReader` は対象の要素（`Report`・`Control` など）の開始タグか、そこまでの間に他の要素が無い手前の位置で渡してください。
   - 読み込みに成功すると、`XmlReader` は対象の要素の終了タグの次のノードに位置し、それ以降は読みません。後続のノードが無ければ、入力の末尾に到達した状態になります。
 - **`ImmutableArray<T>` への `default` の代入**：ライブラリが返す `ImmutableArray<T>` は常に初期化済み（`IsDefault` が `false`）です。`with` 式などで `default` を代入すると、`foreach` での列挙や `Length` の参照で例外になります。
-- **スレッド安全性**：`Report.Parse` は状態を持たないため、別々の入力に対して複数のスレッドから同時に呼び出せます。返されるインスタンスはイミュータブルなため、複数のスレッドで共有できます。ただし、1 つの `Stream`・`TextReader`・`XmlReader` を複数の呼び出しで共有しないでください。
+- **スレッド安全性**：`Report.Parse` は、別々の入力に対して複数のスレッドから同時に呼び出せます。返されるインスタンスはイミュータブルなため、複数のスレッドで共有できます。ただし、`Stream`・`TextReader`・`XmlReader` は複数のスレッドで共有しないでください。
 
 ## 性能
 
